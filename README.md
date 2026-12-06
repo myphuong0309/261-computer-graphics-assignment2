@@ -126,18 +126,34 @@ Train YOLO directly: `yolo detect train data=output/urban_street_static/data.yam
 
 ### Classes
 
-| id (YOLO) | COCO id | class | | semantic-only (stuff) |
-|---|---|---|---|---|
-| 0 | 1 | car | | 0 sky, 1 road, 2 sidewalk |
-| 1 | 2 | bus | | 3 building, 4 vegetation |
-| 2 | 3 | truck | | 5 terrain, 6 pole |
-| 3 | 4 | motorcycle | | 15 static (statue, plinth) |
-| 4 | 5 | bicycle | | |
-| 5 | 6 | person (pedestrian or rider) | | |
-| 6 | 7 | traffic_light (+ state red/yellow/green) | | |
-| 7 | 8 | traffic_sign (+ sign type) | | |
+The taxonomy is defined in [`urbansynth/classes.py`](urbansynth/classes.py) and exported as `classes.json`.
+Colours follow Cityscapes (`static` uses CARLA's colour).
 
-Semantic ids 7–14 are the thing classes in the same order; colours follow Cityscapes (static: CARLA's colour).
+**Thing classes**: 2D boxes, instance masks, COCO/YOLO annotations and track ids.
+
+| YOLO id | COCO id | Semantic id | Class | Extra attributes |
+|---|---|---|---|---|
+| 0 | 1 | 7 | `car` | `lane`, `parked` |
+| 1 | 2 | 8 | `bus` | `lane` |
+| 2 | 3 | 9 | `truck` | `lane` |
+| 3 | 4 | 10 | `motorcycle` | `has_rider` |
+| 4 | 5 | 11 | `bicycle` | `parked`, `has_rider` |
+| 5 | 6 | 12 | `person` | `role` (pedestrian / rider), `crossing` |
+| 6 | 7 | 13 | `traffic_light` | `state` (red / yellow / green) |
+| 7 | 8 | 14 | `traffic_sign` | `sign_type` |
+
+**Stuff classes**: semantic mask only.
+
+| Semantic id | Class | Contains |
+|---|---|---|
+| 0 | `sky` | background sky |
+| 1 | `road` | asphalt, lane markings, crosswalk |
+| 2 | `sidewalk` | sidewalks |
+| 3 | `building` | facade blocks and downloaded buildings |
+| 4 | `vegetation` | trees, planters |
+| 5 | `terrain` | ground / grass |
+| 6 | `pole` | street lamps; poles of traffic lights and signs (so their boxes cover only the signal head or sign face) |
+| 15 | `static` | statue (Stanford Bunny) and its plinth |
 
 ## Configuration
 
