@@ -2,6 +2,8 @@
 
 **CO3059 Computer Graphics, Assignment 2 (HCMUT, Semester I 2026–2027)**
 
+Students: Ly Tran Tan (2353077), Lam My Phuong (2352950) · Report: [`report/report.pdf`](report/report.pdf)
+
 UrbanSynth renders randomised (or hand-arranged) **urban street scenes** with a hand-written
 **modern OpenGL 3.3 core / GLSL 330** pipeline. For every frame it exports pixel-aligned
 ground truth for **vehicle / road-user detection, instance segmentation and monocular depth
@@ -32,9 +34,15 @@ estimation**, the perception tasks of an autonomous-driving stack.
 Requires Python 3.10+ and an OpenGL 3.3 capable GPU/driver.
 
 ```bash
+git lfs install                                              # the Mustang OBJ (112 MB) is stored with Git LFS
+git clone https://github.com/myphuong0309/261-computer-graphics-assignment2.git urbansynth
+cd urbansynth
 conda create -n cg python=3.12 -y && conda activate cg      # or: python -m venv .venv
 pip install -r requirements.txt
 ```
+
+All models and photo textures are included in the repository, so no extra download is needed;
+`tools/import_textures.py` only re-fetches the textures from ambientCG.
 
 Only the libraries allowed by the assignment are used: `glfw`, `PyOpenGL`, `numpy`,
 `opencv-python`, `Pillow`.
@@ -67,9 +75,12 @@ python tools/inspect_model.py some_download.obj --false-color         # inspect 
 python tools/fbx2obj.py model.fbx model_from_fbx.obj                  # FBX (binary or ASCII) -> OBJ + MTL
 ```
 
-Generation speed on an RTX 3060 (36 models; 5–11 M triangles per scene): ~40 ms per 1280×720 frame
-when rendering back to back (viewer), ~0.1 s inside the generator and ~0.8 s per frame including
-PNG/NPZ compression and all label files.
+Speed on an RTX 3060 at 1280×720 (5–11 M triangles per scene before culling):
+
+* rendering alone, frames back to back: ~40 ms per frame;
+* inside the generator: ~0.1 s per frame for rendering + read-back (the GPU clocks down while the CPU compresses files),
+  ~0.8 s per frame including PNG/NPZ compression and all label files;
+* interactive viewer: 20–30 fps.
 
 ## Viewer controls
 
@@ -77,10 +88,10 @@ PNG/NPZ compression and all label files.
 |---|---|
 | `1`–`5` | View RGB / depth / semantic / instance / labels (boxes + masks) |
 | `W A S D`, `Q E`, `Shift` | Fly the camera, down / up, faster |
-| Right-mouse drag, arrow keys | Look around |
+| Right-mouse drag, arrow keys (nothing selected) | Look around |
 | Mouse wheel | Field of view |
 | Left click | Select an object (GPU picking from the label buffer) |
-| Arrows, `[` `]`, `Delete` | Move / rotate / delete the selected object |
+| Arrows (object selected), `[` `]`, `Delete` | Move / rotate by 15° / delete the selected object |
 | `B`, then `N` or middle click | Choose a class and add it at the mouse cursor |
 | `R` / `T` / `C` / `G` | New random scene / time of day / camera rig / fog |
 | `Space` | Play / pause traffic simulation |
@@ -133,7 +144,7 @@ Semantic ids 7–14 are the thing classes in the same order; colours follow City
 [`configs/default.json`](configs/default.json) overrides the defaults in
 [`urbansynth/config.py`](urbansynth/config.py): image size, MSAA, camera-rig weights and ranges,
 time-of-day weights, fog probability, street layout, class weights, traffic density,
-pedestrian counts, label filters (`min_visible_pixels`, `max_occlusion`, polygon tolerance,
+pedestrian counts, label filters (`min_visible_pixels`, `min_box_size`, `max_occlusion`, polygon tolerance,
 `polygon` or `rle`) and export switches.
 
 ### Hand-arranged scenes
@@ -202,12 +213,13 @@ urbansynth/
 tools/build_assets.py       authors the procedural OBJ/PLY/PNG assets, composes the road texture, merges the manifest
 tools/import_textures.py    downloads and prepares the CC0 photo textures (ambientCG)
 tools/inspect_model.py      inspects / previews a downloaded model and a manifest entry
-tools/make_report_figures.py
-tools/make_slide_figures.py renders the mechanism figures (report + slides), copies figures into slide/
+tools/fbx2obj.py            FBX (binary / ASCII 7.x) -> OBJ + MTL converter
+tools/make_report_figures.py  every figure, table and number of the report from the generated datasets
+tools/make_slide_figures.py renders the mechanism figures (render passes, amodal area, back-projection, ...)
 configs/                    default.json, sequence.json, scenes/*.json
 assets/models, assets/textures
-report/report.tex, report/report.pdf
-slide/slides.tex, slide/slides.pdf, slide/slides_notes.pdf   20-minute presentation (+ speaker notes), see slide/README.md
+report/report.tex, report/report.pdf, report/figures/
+slide/slides.pdf            presentation slides
 ```
 
 ## Assets and licences
@@ -226,9 +238,9 @@ files are the `*_from_fbx.obj/.mtl` written by `tools/fbx2obj.py` next to the FB
 renderer loads only OBJ/PLY). Unused downloads: the McLaren Senna archive (`.blend` only) and the
 Renderpeople *Fabienne & Percy* scan (two people in one mesh, which cannot get two instance labels).
 
-**Publishing the repository.** GitHub rejects files above 100 MB: the Mustang OBJ is 112 MB, so track it
-with Git LFS (`git lfs track "assets/models/downloaded/free3d/ford_mustang/*.obj"`) or ship it in the
-LMS archive only. The Renderpeople EULA does not allow redistributing the scans on their own; leave
-`assets/models/downloaded/renderpeople/` out of a public repository - `AssetLibrary` skips downloaded
-entries whose file is missing and the generator samples the remaining people. `assets/.cache/` and
-`output/` are generated and git-ignored.
+**Repository notes.** GitHub rejects files above 100 MB, so the 112 MB Mustang OBJ is stored with
+Git LFS (see `.gitattributes`); run `git lfs install` before cloning. The Renderpeople EULA does not allow
+redistributing the scans on their own, so `assets/models/downloaded/renderpeople/` must not be in a public
+repository. Without it the program still runs: `AssetLibrary` skips downloaded entries whose file is
+missing and the generator samples the remaining people. `assets/.cache/` and `output/` are generated
+and git-ignored.
