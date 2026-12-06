@@ -1,0 +1,1 @@
+assets/models/downloaded/free3d/ford_mustang/*.obj filter=lfs diff=lfs merge=lfs -text

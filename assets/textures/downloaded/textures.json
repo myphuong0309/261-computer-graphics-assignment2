@@ -1,0 +1,92 @@
+{
+ "_source": "ambientCG (https://ambientcg.com), CC0 1.0 Universal - public domain",
+ "facades": {
+  "facade_Facade018A.png": {
+   "asset": "Facade018A",
+   "tile_m": [
+    19.2,
+    19.2
+   ],
+   "cells": [
+    6,
+    6
+   ],
+   "window_fraction": 0.518
+  },
+  "facade_Facade019A.png": {
+   "asset": "Facade019A",
+   "tile_m": [
+    19.2,
+    19.2
+   ],
+   "cells": [
+    6,
+    6
+   ],
+   "window_fraction": 0.518
+  },
+  "facade_Facade020A.png": {
+   "asset": "Facade020A",
+   "tile_m": [
+    19.2,
+    19.2
+   ],
+   "cells": [
+    6,
+    6
+   ],
+   "window_fraction": 0.518
+  },
+  "facade_Facade006.png": {
+   "asset": "Facade006",
+   "tile_m": [
+    25.6,
+    25.6
+   ],
+   "cells": [
+    14,
+    8
+   ],
+   "window_fraction": 0.694
+  },
+  "facade_Facade001.png": {
+   "asset": "Facade001",
+   "tile_m": [
+    32.0,
+    32.0
+   ],
+   "cells": [
+    16,
+    10
+   ],
+   "window_fraction": 0.895
+  }
+ },
+ "ground": {
+  "Asphalt010.jpg": {
+   "asset": "Asphalt010",
+   "role": "asphalt",
+   "tile_m": 2.0
+  },
+  "PavingStones092.jpg": {
+   "asset": "PavingStones092",
+   "role": "paving",
+   "tile_m": 1.55
+  },
+  "PavingStones128.jpg": {
+   "asset": "PavingStones128",
+   "role": "paving",
+   "tile_m": 3.5
+  },
+  "Grass004.jpg": {
+   "asset": "Grass004",
+   "role": "grass",
+   "tile_m": 1.4
+  },
+  "Concrete034.jpg": {
+   "asset": "Concrete034",
+   "role": "concrete",
+   "tile_m": 1.1
+  }
+ }
+}

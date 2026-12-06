@@ -1,0 +1,104 @@
+{
+ "images": 100,
+ "annotations": 2656,
+ "all_instances": 7849,
+ "per_class": {
+  "car": 761,
+  "motorcycle": 393,
+  "person": 889,
+  "bus": 96,
+  "truck": 102,
+  "bicycle": 81,
+  "traffic_light": 115,
+  "traffic_sign": 219
+ },
+ "objects_per_image_mean": 26.6,
+ "objects_per_image_max": 52,
+ "occlusion_mean": 0.163,
+ "occluded_over_50pct": 203,
+ "distance_median": 36.5,
+ "time_of_day": {
+  "afternoon": 26,
+  "noon": 12,
+  "morning": 19,
+  "sunset": 17,
+  "overcast": 17,
+  "night": 9
+ },
+ "camera_modes": {
+  "drone": 19,
+  "dashcam": 56,
+  "cctv": 25
+ },
+ "render_ms_mean": 120.6,
+ "render_ms_median": 103.5,
+ "scene_objects_p10_p90": [
+  177,
+  218
+ ],
+ "scene_triangles_p10_p90": [
+  5526793,
+  10657646
+ ],
+ "seconds_total": 78.5,
+ "seconds_per_image": 0.79,
+ "sequence_stats": {
+  "images": 160,
+  "train": 120,
+  "val": 40,
+  "annotations": 3754,
+  "per_class": {
+   "traffic_sign": 329,
+   "car": 1217,
+   "motorcycle": 412,
+   "person": 1164,
+   "bus": 186,
+   "traffic_light": 175,
+   "bicycle": 164,
+   "truck": 107
+  },
+  "sequences": 4,
+  "seconds": 107.0
+ },
+ "validation": {
+  "urban_street_static": {
+   "images_checked": 100,
+   "annotations_checked": 2656,
+   "errors": {},
+   "error_examples": {},
+   "road_plane_reprojection_error_m": {
+    "mean": 0.00012,
+    "p95": 5e-05,
+    "max": 0.01613,
+    "images": 100
+   },
+   "passed": true
+  },
+  "urban_street_sequences": {
+   "images_checked": 160,
+   "annotations_checked": 3754,
+   "errors": {},
+   "error_examples": {},
+   "road_plane_reprojection_error_m": {
+    "mean": 0.00046,
+    "p95": 0.00084,
+    "max": 0.01637,
+    "images": 156
+   },
+   "passed": true
+  },
+  "manual_scenes": {
+   "images_checked": 2,
+   "annotations_checked": 88,
+   "errors": {},
+   "error_examples": {},
+   "road_plane_reprojection_error_m": {
+    "mean": 0.00022,
+    "p95": 4e-05,
+    "max": 0.01605,
+    "images": 2
+   },
+   "passed": true
+  }
+ }
+}

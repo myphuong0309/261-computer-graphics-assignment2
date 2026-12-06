@@ -1,0 +1,2076 @@
+% =====================================================================================
+%  CO3059 Computer Graphics - Assignment 2 report
+%  UrbanSynth: a synthetic urban street-view image generator (OpenGL 3.3 / GLSL 330)
+%  Compile:  tectonic report.tex      (or: pdflatex report.tex, run twice)
+%  Numbers marked \Stat... / \Val... / \Cls... are generated from the real datasets by
+%  tools/make_report_figures.py into figures/data/numbers.tex.
+% =====================================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------------- edit these three lines ----------------
+% \newcommand{\studentname}{Your Full Name}
+% \newcommand{\studentid}{Student ID}
+% \newcommand{\repourl}{https://github.com/your-username/urbansynth}
+% ---------------------------------------------------------
+\providecommand{\repourl}{}   % leave empty until the repository is public; the link then appears on the title page and in the appendix
+
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}            % Latin Modern OpenType: has the Vietnamese glyphs
+\else
+  \usepackage[T5,T1]{fontenc}      % T5 = Vietnamese (vntex) for \foreignlanguage{vietnamese}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[vietnamese,english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,xltabular,array,multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+% float placement: let large figures go to the top of a text page or onto a float page near their reference
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.6}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.symbols,shapes.multipart,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\IfFileExists{figures/data/numbers.tex}{\input{figures/data/numbers.tex}}{}
+% Fallback definitions when figures/data/numbers.tex is not uploaded yet
+\providecommand{\StatImages}{100}
+\providecommand{\StatAnnotations}{2,656}
+\providecommand{\StatInstances}{7,849}
+\providecommand{\StatObjPerImg}{26.6}
+\providecommand{\StatObjPerImgMax}{52}
+\providecommand{\StatOccMean}{16}
+\providecommand{\StatOccHalf}{203}
+\providecommand{\StatDistMedian}{36.5}
+\providecommand{\StatRenderMs}{103.5}
+\providecommand{\StatObjsLo}{177}
+\providecommand{\StatObjsHi}{218}
+\providecommand{\StatTrisLo}{5.5}
+\providecommand{\StatTrisHi}{10.7}
+\providecommand{\StatSecPerImg}{0.79}
+\providecommand{\StatSeconds}{78.5}
+\providecommand{\ClsCar}{761}
+\providecommand{\ClsMotorcycle}{393}
+\providecommand{\ClsPerson}{889}
+\providecommand{\ClsBus}{96}
+\providecommand{\ClsTruck}{102}
+\providecommand{\ClsBicycle}{81}
+\providecommand{\ClsTrafficLight}{115}
+\providecommand{\ClsTrafficSign}{219}
+\providecommand{\StatSeqImages}{160}
+\providecommand{\StatSeqAnn}{3,754}
+\providecommand{\StatSeqSeconds}{107.0}
+\providecommand{\StatSeqCount}{4}
+\providecommand{\ValStaticImages}{100}
+\providecommand{\ValStaticAnns}{2,656}
+\providecommand{\ValStaticErrors}{0}
+\providecommand{\ValStaticMean}{0.12}
+\providecommand{\ValStaticPnf}{0.05}
+\providecommand{\ValStaticMax}{16.1}
+\providecommand{\ValSeqImages}{160}
+\providecommand{\ValSeqAnns}{3,754}
+\providecommand{\ValSeqErrors}{0}
+\providecommand{\ValSeqMean}{0.46}
+\providecommand{\ValSeqPnf}{0.84}
+\providecommand{\ValSeqMax}{16.4}
+\providecommand{\ValManualImages}{2}
+\providecommand{\ValManualAnns}{88}
+\providecommand{\ValManualErrors}{0}
+\providecommand{\ValManualMean}{0.22}
+\providecommand{\ValManualPnf}{0.04}
+\providecommand{\ValManualMax}{16.0}
+\providecommand{\LibModels}{36}
+\providecommand{\LibDownloaded}{19}
+\providecommand{\LibProcedural}{17}
+\providecommand{\LibFiles}{13}
+\providecommand{\LibTris}{2.07}
+
+% REPORT-SPECIFIC SHORTCUTS
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\vecc}[3]{\ensuremath{(#1,\,#2,\,#3)}}
+% Graceful image inclusion (renders framed placeholder if file is missing)
+\newcommand{\pimg}[2][4cm]{%
+  \IfFileExists{images/#2}{\includegraphics[width=#1]{images/#2}}{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+  \fbox{\parbox[c][2.2cm][c]{#1}{\centering\scriptsize\ttfamily image not found:\\\detokenize{#2}}}}}}}
+\newcommand{\safeimg}[2][\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+  \fbox{\parbox[c][2.8cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\scriptsize\ttfamily figure not uploaded yet:\\\detokenize{#2}}}}}
+\newcommand{\safelst}[3][]{%
+  \IfFileExists{#3}{\lstinputlisting[#1,caption={#2}]{#3}}{%
+  \begin{lstlisting}[#1,caption={#2}]
+[File not uploaded yet: #3]
+  \end{lstlisting}}}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\definecolor{bkblue}{RGB}{3,78,162}
+\definecolor{subgray}{RGB}{90,100,110}
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{ok}{RGB}{0,128,60}
+\definecolor{bklight}{RGB}{236,242,250}
+\definecolor{accent}{RGB}{226,110,24}
+\definecolor{accentlight}{RGB}{253,241,231}
+\definecolor{mteal}{RGB}{0,128,118}
+\definecolor{mteallight}{RGB}{230,245,243}
+% styles of the mechanism diagrams
+\tikzset{
+  mstep/.style={draw=bkblue, fill=bklight, rounded corners=1.5pt, align=left, inner sep=2.4pt, font=\footnotesize, text width=#1},
+  mstep/.default=6cm,
+  marr/.style={-{Stealth[length=2mm]}, semithick, draw=black!70},
+  mcls/.style={rectangle split, rectangle split parts=2, draw=#1!75!black, rectangle split part fill={#1!16,white},
+    text width=46mm, align=left, font=\scriptsize, inner sep=2pt},
+}
+\lstset{basicstyle=\ttfamily\scriptsize,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{gray!40},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=4pt,belowskip=4pt}
+\lstdefinelanguage{json}{string=[b]",stringstyle=\color{bkblue},morecomment=[l]{//}}
+
+% RUNNING HEADER AND FOOTER
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{subgray}UrbanSynth: Synthetic Urban Street-View Image Generator}
+\fancyhead[R]{\footnotesize\color{subgray}Faculty of CSE -- HCMUT (CO3059)}
+\fancyfoot[L]{\footnotesize\color{subgray}Computer Graphics -- Assignment 2 -- Final Report}
+\fancyfoot[R]{\footnotesize\color{subgray}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+\edef\repourlx{\repourl}% non-\long copy, so \ifx can compare it with \empty
+\ifx\repourlx\empty\def\reporow{}\else\def\reporow{\textbf{Source code}: & \url{\repourl}\\ & \\[0.5pt]}\fi
+
+% =====================================================================================
+% TITLE PAGE
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY \\
+UNIVERSITY OF TECHNOLOGY \\
+FACULTY OF COMPUTER SCIENCE AND ENGINEERING
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+\IfFileExists{figures/logo.png}{%
+  \includegraphics[width=10.5cm]{figures/logo.png}%
+}{%
+  \fbox{\parbox[c][3cm][c]{5.5cm}{\centering\scriptsize\ttfamily figures/logo.png}}%
+}
+\end{center}
+
+\vspace{0.2cm}
+
+\begin{center}
+\begin{tabular}{@{}p{\textwidth}@{}}
+\textbf{\Large COMPUTER GRAPHICS (CO3059)}\\[8pt]
+\rule{\textwidth}{0.5pt}\\[12pt]
+{\centering \Large\bfseries\linespread{1.35}\selectfont Assignment 2 -- Synthetic Image Generator for Detection, Segmentation, and Depth Estimation -- UrbanSynth\par}
+\vspace{14pt}
+\centerline{\textbf{\textit{\Huge Final Report}}}
+\vspace{12pt}
+\rule{\textwidth}{0.5pt}
+\end{tabular}
+\end{center}
+
+\vspace{0.2cm}
+
+\begin{center}
+\IfFileExists{figures/teaser.jpg}{%
+  \includegraphics[width=0.98\textwidth]{figures/teaser.jpg}%
+}{%
+  \fbox{\parbox[c][4cm][c]{0.98\textwidth}{\centering\scriptsize\ttfamily figures/teaser.jpg}}%
+}
+\end{center}
+
+
+\begin{table}[h!]
+\centering
+    \begin{tabular}{rl}
+    \hspace{1cm}\textbf{Instructor(s)}:
+    & Ms. \foreignlanguage{vietnamese}{Trần Thị Ngọc Trâm} \\
+    & \\[0.5pt]
+    \textbf{Students}: & Ly Tran Tan (2353077) and Lam My Phuong (2352950) \\
+    & \\[0.5pt]
+    \reporow
+    \textbf{Semester}: & I, Academic Year 2026--2027 \\
+    \end{tabular}
+\end{table}
+
+\vspace{0.4cm}
+\begin{center}
+{\footnotesize HO CHI MINH CITY, DECEMBER 2026}
+\end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\pagebreak
+{\setlength{\parskip}{0pt}\small\tableofcontents}
+\pagebreak
+
+% =====================================================================================
+\begin{abstract}
+\noindent
+This report presents \textbf{UrbanSynth}, a synthetic data generator for \emph{urban street scenes}, written in Python
+on our own modern OpenGL~3.3 core / GLSL~330 pipeline. The target application is perception for autonomous driving
+and traffic monitoring in motorbike-dominated cities such as Ho Chi Minh City.
+Scenes are built from \LibModels{} models loaded from \code{.obj} and \code{.ply} files: \LibDownloaded{} downloaded
+from Free3D, Renderpeople and the Stanford repository, and \LibProcedural{} procedural. The downloaded files are never
+edited; a manifest declares how each one is cleaned, scaled and re-textured at load time.
+Scenes are arranged randomly (domain randomisation) or by hand, and are lit by six time-of-day presets with shadow
+mapping, fog and night street lamps.
+For every frame the system exports an RGB image with pixel-aligned ground truth: 2D boxes (COCO, YOLO), instance and
+semantic masks, metric depth maps and metadata (camera parameters, 3D poses, occlusion). All optional extensions are
+implemented: tracking across frames, captions, and varied lighting, cameras and backgrounds.
+A validator checks every label file against its image; on \ValStaticImages{} static images and \ValSeqImages{} video
+frames it finds no errors, and back-projected road pixels lie on average within \ValStaticMean\,mm (float depth) and
+\ValSeqMean\,mm (16-bit depth) of the ground plane.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+
+\subsection{Topic: urban street view for vehicle detection and autonomous driving}
+Assignment~2 asks for a synthetic image generator that produces RGB images with ground truth for object
+detection, instance segmentation and monocular depth estimation. We chose the \textbf{urban street} domain
+and position the generated data for two concrete downstream uses:
+\begin{enumerate}
+\item \textbf{Vehicle and road-user detection} for traffic monitoring (fixed CCTV cameras) and
+  counting, covering cars, buses, trucks, motorbikes, bicycles and pedestrians.
+\item \textbf{Perception for autonomous vehicles} (dash-mounted camera): detecting road users and traffic-control
+  objects (lights with their state, signs), segmenting drivable road and sidewalks, and estimating the
+  distance to every pixel.
+\end{enumerate}
+
+\paragraph{Why this topic is reasonable and fits the specification.}
+\begin{itemize}
+\item \emph{It exercises every required output.} Street scenes naturally contain many object categories at very
+  different scales (a 12\,m bus next to a 0.6\,m sign), heavy mutual occlusion and depth ranges from 1\,m to
+  over 200\,m. That stresses boxes, instance masks and depth labels much more than a table-top scene.
+\item \emph{Real labels are expensive.} Fine pixel annotation of one Cityscapes image took more than 1.5 hours
+  on average~\cite{cordts2016}, and dense metric depth needs a LiDAR. A renderer obtains all of these for free
+  and without annotation noise.
+\item \emph{It is established practice.} Synthetic driving data (Virtual KITTI~\cite{gaidon2016},
+  SYNTHIA~\cite{ros2016}, GTA-V ``Playing for Data''~\cite{richter2016}, CARLA~\cite{dosovitskiy2017}) and
+  domain randomisation~\cite{tobin2017,tremblay2018} are standard tools to pre-train or augment detectors.
+\item \emph{It addresses a local gap.} Public driving datasets (KITTI~\cite{geiger2012},
+  Cityscapes~\cite{cordts2016}) are car-centric. Vietnamese traffic is dominated by motorbikes with helmeted
+  riders, narrow ``tube houses'' and dense mixed traffic. A generator we control can over-sample exactly these cases.
+\item \emph{It respects the rules.} Everything (asset loading, scene graph, shaders, render passes, label
+  extraction) is our own code on OpenGL/GLSL. No game engine or dataset generator is used. CARLA and the GTA-based datasets are cited only as related work.
+\end{itemize}
+
+\subsection{Objectives}
+\begin{enumerate}
+\item Load and render multiple object categories from external \code{.obj}/\code{.ply} files with a
+  programmable OpenGL pipeline (lighting, textures, shadows, configurable cameras).
+\item Generate diverse scenes randomly (domain randomisation) or from a user's manual arrangement.
+\item Export RGB images, 2D boxes, instance/semantic masks and per-pixel depth, all aligned at the same resolution,
+  in standard formats (COCO~\cite{lin2014}, YOLO~\cite{redmon2016}) with a clear folder structure and metadata.
+\item Implement the optional extensions: tracking across frames, captions, and varied lighting, cameras and backgrounds.
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[0.96\linewidth]{figures/modalities.jpg}
+\caption{One generated frame and its ground truth: RGB image, COCO/YOLO boxes with instance polygons,
+depth map (grey and colour-mapped), semantic segmentation and instance segmentation. All maps are produced by
+the same OpenGL draw calls and are pixel-aligned with the RGB image.}
+\label{fig:modalities}
+\end{figure}
+
+% =====================================================================================
+\section{Requirement compliance}
+Table~\ref{tab:compliance} maps every item of the assignment specification (Sections 2.1--2.3, 3 and the
+grading scheme) to its implementation.
+
+{\small
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}}
+\caption{Specification items and where they are implemented.}\label{tab:compliance}\\
+\toprule
+\textbf{Requirement} & \textbf{Implementation} & \textbf{Where}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requirement} & \textbf{Implementation} & \textbf{Where}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{l}{\emph{Scene design and rendering (15\%)}}\\
+Load objects from \code{.obj}/\code{.ply} & Own vectorised OBJ+MTL and ASCII/binary PLY loaders with a parse cache; \LibModels{} models, \LibDownloaded{} of them downloaded & \code{loaders.py}, \S\ref{sec:assets}\\
+Models from online repositories & Free3D (cars, truck, bus, BMX, 3 buildings, 7 trees), Renderpeople (2 scanned people), Stanford Bunny; FBX converted to OBJ first & \S\ref{sec:import}, \S\ref{sec:fbx}\\
+Multiple categories & 8 annotated classes (car, bus, truck, motorcycle, bicycle, person, traffic light, traffic sign) + 8 stuff classes & \S\ref{sec:gt}\\
+Lighting, textures, camera & Blinn--Phong, hemispheric ambient, PCF shadow map, point lights, fog, ACES tone map; sRGB mip-mapped photo textures, world-space and model-space box mapping; 3 camera rigs with pose/FOV & \code{renderer.py}, \S\ref{sec:render}\\
+Static or dynamic scenes & Static scenes and multi-frame sequences with a traffic simulator & \S\ref{sec:dynamic}\\
+Random or manual arrangement & Procedural generator; hand-written scene JSON; interactive editor & \S\ref{sec:gen}, \S\ref{sec:manual}\\
+\midrule
+\multicolumn{3}{l}{\emph{Ground-truth labels (15\%)}}\\
+2D boxes + class (COCO / YOLO) & Tight boxes from the instance-id buffer, \code{instances_*.json} and \code{labels/*.txt} & \code{labels.py}, \code{exporters.py}\\
+Instance segmentation & COCO polygons or RLE, YOLO-seg polygons, 16-bit instance PNG & \S\ref{sec:gt}\\
+Labels match images & Same draw calls, same resolution; automatic validator & \code{validate.py}, \S\ref{sec:results}\\
+\midrule
+\multicolumn{3}{l}{\emph{Depth estimation labels (10\%)}}\\
+Per-pixel depth & Metric z-depth from an R32F render target: float \code{.npz}, 16-bit PNG, visualisation & \S\ref{sec:depth}\\
+Point-cloud projection & Coloured \code{.ply} point clouds back-projected with $K$ and the extrinsics & \code{exporters.py}\\
+Same resolution as RGB & Rendered into framebuffers of identical size & validator check 2\\
+\midrule
+\multicolumn{3}{l}{\emph{Usability and dataset export (10\%)}}\\
+Folder structure, naming & One folder per modality, shared file stem, splits, \code{data.yaml} & \S\ref{sec:export}\\
+Metadata & Per-frame JSON (camera $K$, pose, lighting, objects' 3D pose, velocity, occlusion), CSV tables & \S\ref{sec:formats}\\
+\midrule
+\multicolumn{3}{l}{\emph{Optional extensions}}\\
+Object tracking & Persistent track ids, MOTChallenge \code{gt.txt}, COCO-video fields & \S\ref{sec:dynamic}\\
+Captioning & Three template captions per image (COCO captions + JSONL) & \S\ref{sec:formats}\\
+Vary lighting, camera, background & 6 lighting presets, sun direction, clouds, fog, exposure, noise; 3 camera rigs; 5 photo facades, 3 downloaded buildings, 2 pavings & \S\ref{sec:gen}\\
+\midrule
+\multicolumn{3}{l}{\emph{Deliverables}}\\
+Report (.tex + .pdf) & This document (\code{report/report.tex}, \code{report/report.pdf}) & --\\
+Source, setup, data files & Full source, \code{README.md}, \code{requirements.txt}, \code{assets/} (models, textures, licences) & Appendix~\ref{app:repo}\\
+\end{xltabular}}
+
+\begin{sloppypar}
+\paragraph{Library policy.} Only the libraries allowed by the specification are used at run time:
+\code{glfw} (window and context), \code{PyOpenGL} (OpenGL~3.3 core), \code{numpy}, \code{opencv-python}
+(contours, colour maps) and \code{Pillow} (image I/O, HUD text). Matrix maths is implemented in a small
+numpy module (\code{mathutil.py}); no engine, scene-graph or rendering library is used. The asset tools \code{build_assets.py},
+\code{fbx2obj.py} and \code{import_textures.py} need only numpy, Pillow and the Python standard library (\code{zlib} for
+FBX arrays, \code{urllib} to fetch textures); \code{inspect_model.py}, \code{make_report_figures.py} and \code{make_slide_figures.py} also use our
+OpenGL renderer.
+\end{sloppypar}
+
+% =====================================================================================
+\section{System architecture}
+\label{sec:arch}
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, text width=28mm, fill=#1},
+  box/.default=white,
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!70},
+  note/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+\node[box=blue!7] (cfg) at (0,0) {Config JSON\\\scriptsize\code{configs/*.json}};
+\node[box=blue!7] (spec) at (0,-1.7) {Scene spec JSON\\\scriptsize hand-arranged scene};
+\node[box=blue!7] (ui) at (0,-3.4) {Viewer input\\\scriptsize mouse / keyboard};
+\node[box=green!9] (gen) at (3.9,-0.85) {StreetGenerator\\\scriptsize layout, traffic, lights, camera};
+\node[box=green!9] (sim) at (3.9,-2.55) {Traffic simulator\\\scriptsize car following, red lights};
+\node[box=yellow!14, text width=31mm] (scene) at (7.9,-1.7) {\textbf{Scene}\\\scriptsize objects (model, pose, tint)\\ Camera ($K$, pose), Environment};
+\node[box=orange!12] (assets) at (7.9,1.6) {Asset library\\\scriptsize OBJ/MTL, PLY, photo textures + manifest};
+\node[box=gray!14] (dl) at (0,1.6) {Downloads\\\scriptsize Free3D, Stanford,\\ Renderpeople,\\ ambientCG};
+\node[box=gray!14] (tools) at (3.9,1.6) {Offline asset tools\\\scriptsize fbx2obj, inspect, build/import};
+\node[box=orange!12] (gpu) at (12.0,1.6) {Loaders + GPU cache\\\scriptsize VAO/VBO/EBO, sRGB textures};
+\node[box=red!9, text width=32mm] (ren) at (12.0,-1.7) {\textbf{Renderer} (GLSL 330)\\\scriptsize shadow, sky, MSAA beauty,\\ MRT labels,\\ occlusion queries};
+\node[box=yellow!14] (frame) at (12.0,-4.6) {FrameResult\\\scriptsize RGB, label ids, depth, amodal};
+\node[box=green!9] (lab) at (7.9,-4.6) {Label extraction\\\scriptsize boxes, polygons,\\ occlusion};
+\node[box=violet!10] (exp) at (3.9,-4.6) {Exporters\\\scriptsize COCO, YOLO, depth, meta, MOT, captions};
+\node[box=gray!14] (ds) at (0,-5.6) {Dataset folder\\\scriptsize + validator};
+\node[box=gray!14] (win) at (15.9,-1.7) {Viewer window\\\scriptsize 5 view modes + HUD};
+\draw[arr] (cfg) -- (gen);
+\draw[arr] (spec) -- (gen);
+\draw[arr] (ui.east) -| node[note,pos=0.2,below]{edit} (scene.south);
+\draw[arr] (gen) -- (scene);
+\draw[arr,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] ([yshift=-2mm]sim.north east) -- ([yshift=-2mm]sim.north east -| scene.west);
+\draw[arr] (assets) -- (gpu);
+\draw[arr] (dl) -- (tools);
+\draw[arr] (tools) -- (assets);
+\draw[arr] (assets) -- node[note,right]{bounds, classes} (scene);
+\draw[arr] (gpu) -- (ren);
+\draw[arr] (scene) -- node[note,above,align=center,font=\tiny]{draw\\list} (ren);
+\draw[arr] (ren) -- (win);
+\draw[arr] (ren) -- node[note,left]{glReadPixels} (frame);
+\draw[arr] (frame) -- (lab);
+\draw[arr] (lab) -- (exp);
+\draw[arr] (exp.west) -| (ds.north);
+\draw[arr, dashed] (win.south) |- node[note,pos=0.3,right,align=left]{GPU picking\\(label buffer)} (frame.east);
+\end{tikzpicture}}
+\caption{Architecture of UrbanSynth. Downloads are prepared offline (FBX conversion, inspection, texture preparation)
+into the asset library; at run time only OBJ/PLY files are loaded. The batch generator and the interactive viewer share
+the same scene model and the same renderer, so what the user sees in the viewer is exactly what gets exported.}
+\label{fig:arch}
+\end{figure}
+
+UrbanSynth is a Python package (\code{urbansynth/}) with a command-line front-end (\code{main.py}).
+Figure~\ref{fig:arch} shows the data flow and Table~\ref{tab:modules} lists the modules. The design separates
+\emph{what} is in a scene (pure-Python data: \code{scene.py}, \code{generator.py}) from \emph{how} it is
+drawn (OpenGL: \code{renderer.py}, shaders) and from \emph{what is written} (\code{labels.py}, \code{exporters.py}).
+Scenes can therefore be generated, saved, edited and re-rendered independently, and the same renderer feeds both
+the dataset writer and the viewer. The classes that carry data between these modules are described in
+Appendix~\ref{sec:datamodel}.
+
+\begin{table}[H]
+\centering\small
+\caption{Modules (lines of code in parentheses).}
+\label{tab:modules}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{File} & \textbf{Responsibility}\\
+\midrule
+\code{main.py} (130) & CLI: \code{viewer}, \code{generate}, \code{render-scene}, \code{random-scene}, \code{validate}, \code{panels}, \code{build-assets}\\
+\code{loaders.py} (834) & Vectorised OBJ/MTL and PLY (ASCII + binary) loaders, ear clipping, selection, de-indexing, parse cache\\
+\code{assets.py} (215) & Manifest, normalisation, material restoration and roles, colour palettes, lazy loading\\
+\code{scene.py} (213) & \code{Scene}, \code{SceneObject}, \code{Camera} (view/projection, $K$, OpenCV extrinsics), \code{Environment}; JSON I/O\\
+\code{generator.py} (556) & Street layout, buildings, furniture, traffic, pedestrians, lighting presets, camera rigs, manual specs, traffic simulation\\
+\code{gl_context.py}, \code{shader.py}, \code{gpu.py} (310) & GLFW context, GLSL compile/link with \texttt{\#include}, VAO/VBO/EBO, sRGB textures, framebuffers\\
+\code{renderer.py} (464) & Shadow, sky, MSAA beauty, MRT label and occlusion-query passes; frustum culling; GPU picking\\
+\code{shaders/} (396) & \code{scene}, \code{label}, \code{shadow}, \code{sky}, \code{display}, \code{hud} programs + \code{common.glsl}\\
+\code{labels.py} (156) & Boxes, polygons, RLE, occlusion, truncation, semantic and instance maps\\
+\code{exporters.py} (346) & COCO, YOLO, YOLO-seg, depth, masks, metadata, CSV, captions, MOT, point clouds, \code{data.yaml}\\
+\code{captions.py}, \code{visualize.py}, \code{validate.py} (333) & Captions, overlays and colour maps, dataset validator\\
+\code{pipeline.py}, \code{config.py}, \code{classes.py}, \code{mathutil.py}, \code{tools_panels.py} (375) & Generation loop, configuration (deep merge), class taxonomy, matrix maths, figure panels\\
+\code{viewer.py} (556) & Interactive viewer and editor with HUD\\
+\code{tools/build_assets.py} (992) & Authors the procedural OBJ/MTL/PLY models and textures, composes the road texture, merges the manifest\\
+\code{tools/fbx2obj.py} (417) & Binary/ASCII FBX 7.x $\rightarrow$ OBJ + MTL converter\\
+\code{tools/inspect_model.py}, \code{tools/import_textures.py} (281) & Inspection of downloads; download and preparation of the CC0 photo textures\\
+\code{tools/make_report_figures.py} (606) & Every figure, table and number of this report from the generated data\\
+\code{tools/make_slide_figures.py} (484) & Mechanism figures (render-pass buffers, amodal area, back-projection, road-plane residuals, placement, facade cells) for this report and the slides\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Runtime view: one frame through the system}
+\label{sec:runtime}
+Figure~\ref{fig:runtime} follows one frame through the two front-ends. The batch generator (\code{pipeline.py}) loops over
+seeds (static mode) or simulation steps (sequence mode). Every iteration builds or advances a \code{Scene}, turns it into a
+draw list, runs the GPU passes, reads the buffers back, extracts the instances and hands everything to the
+\code{DatasetWriter}; the dataset-wide files (COCO JSON per split, \code{data.yaml}, CSV tables) are written once after
+the loop. The viewer calls the same \code{Renderer.render} for every displayed frame but leaves the result on the GPU: a
+display shader shows any of the buffers directly, picking reads back a single pixel, and only the labels view and
+``save sample'' read whole buffers back. Read-back and file writing are what cost time: a $1280\times720$ frame is
+rendered and read back in \StatRenderMs\,ms (median), while a complete iteration including PNG/NPZ compression and all
+label files takes \StatSecPerImg\,s.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, node distance=2.2mm,
+  cpu/.style={draw=mteal, fill=mteallight, rounded corners=1.5pt, align=left, text width=64mm, inner sep=2.2pt},
+  gpu/.style={draw=accent, fill=accentlight, rounded corners=1.5pt, align=left, text width=64mm, inner sep=2.2pt},
+  io/.style={draw=bkblue, fill=bklight, rounded corners=1.5pt, align=left, text width=64mm, inner sep=2.2pt},
+  hd/.style={font=\small\bfseries, text=bkblue, anchor=west}]
+\node[hd] (ha) at (0,0) {(a) Batch generator: \code{main.py generate}};
+\node[cpu, below=2.5mm of ha.south west, anchor=north west] (a1) {\textbf{1. Scene}: \code{StreetGenerator.generate(seed)}, or
+  \code{simulate_step(scene, 1/fps)} on the previous scene in sequence mode};
+\node[cpu, below=of a1] (a2) {\textbf{2. Draw list} (\code{Renderer.prepare}): one \code{DrawItem} per object (model and
+  normal matrix, bounding sphere), one \code{DrawPart} per sub-mesh (index range, material, label id); label table
+  id $\rightarrow$ (class, uid)};
+\node[gpu, below=of a2] (a3) {\textbf{3. GPU passes}: shadow $\rightarrow$ sky $\rightarrow$ $4\times$ MSAA beauty
+  (resolved) $\rightarrow$ MRT label pass (\code{R32UI} id + \code{R32F} depth)};
+\node[gpu, below=of a3] (a4) {\textbf{4. Read-back}: \code{glReadPixels} of RGB, ids and depth, then the amodal occlusion
+  queries of all things in the frustum};
+\node[cpu, below=of a4] (a5) {\textbf{5. Labels} (\code{extract_instances}): boxes, polygons, occlusion, truncation,
+  3D pose, annotation filters};
+\node[io, below=of a5] (a6) {\textbf{6. Files} (\code{DatasetWriter.add_frame}): image, YOLO, depth, masks, metadata,
+  scene JSON, point cloud every $N$ frames};
+\node[io, below=4mm of a6] (a7) {\textbf{After the loop}: COCO JSON per split, captions, \code{data.yaml}, CSV tables,
+  \code{dataset_info.json}; then \code{main.py validate}};
+\foreach \u/\v in {a1/a2,a2/a3,a3/a4,a4/a5,a5/a6,a6/a7} \draw[marr] (\u) -- (\v);
+\draw[marr, dashed] (a6.west) -- ++(-3.5mm,0) |- node[pos=0.25, left, font=\scriptsize, align=right]{next seed\\or step} (a1.west);
+\draw[decorate, decoration={brace, amplitude=4pt}] ([xshift=1.2mm]a2.north east) -- node[right=5pt, font=\scriptsize, align=left]
+  {\StatRenderMs\,ms\\median} ([xshift=1.2mm]a4.south east);
+% (b) viewer
+\node[hd] (hb) at (84mm,0) {(b) Interactive viewer: \code{main.py viewer}};
+\node[cpu, below=2.5mm of hb.south west, anchor=north west] (b1) {\textbf{1. Input} (\code{glfw.poll_events}): fly the
+  camera; \emph{pick} = read one pixel of the id buffer; move, rotate, delete; \emph{add at cursor} = read one depth pixel
+  and back-project; time of day, rig, fog};
+\node[cpu, below=of b1] (b2) {\textbf{2. Traffic} (if playing): \code{simulate_step(scene, dt)}};
+\node[gpu, below=of b2] (b3) {\textbf{3. Render}: the same \code{Renderer.render}, with \code{readback=False} and
+  \code{amodal=False}: all buffers stay on the GPU};
+\node[gpu, below=of b3] (b4) {\textbf{4. Display shader}: one full-screen triangle samples the colour, id and depth
+  textures; key 1--5: RGB, log depth (turbo), semantic (id $\rightarrow$ colour look-up texture), instance, labels;
+  the selected id is highlighted};
+\node[cpu, below=of b4] (b5) {\textbf{Labels view, after a change only}: full render with read-back,
+  \code{extract_instances}, overlay drawn on the CPU and uploaded as a texture};
+\node[io, below=of b5] (b6) {\textbf{5. HUD} text rendered with Pillow, re-uploaded only when it changes;
+  \code{swap_buffers} (20--30\,fps)};
+\node[io, below=4mm of b6] (b7) {\textbf{P}: save a labelled sample through steps 3--6 of (a); \textbf{K}: save the scene JSON};
+\foreach \u/\v in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[marr] (\u) -- (\v);
+\draw[marr, dashed] (b6.east) -- ++(3.5mm,0) |- node[pos=0.25, right, font=\scriptsize, align=left]{next\\frame} (b1.east);
+\draw[marr, dotted] (b6) -- (b7);
+\node[font=\scriptsize, anchor=north west, align=left] at ([yshift=-3mm]a7.south west)
+  {\tikz\fill[mteallight,draw=mteal] (0,0) rectangle (3mm,2mm); CPU (Python, numpy)\quad
+   \tikz\fill[accentlight,draw=accent] (0,0) rectangle (3mm,2mm); GPU (OpenGL 3.3, GLSL 330)\quad
+   \tikz\fill[bklight,draw=bkblue] (0,0) rectangle (3mm,2mm); files / display};
+\end{tikzpicture}}
+\caption{Runtime view. (a) One iteration of the batch generator; the brace marks the part measured as render time
+(\StatRenderMs\,ms median per $1280\times720$ frame), a full iteration takes \StatSecPerImg\,s. (b) One frame of the
+interactive viewer: the same renderer, but the buffers are shown by a display shader instead of being read back.}
+\label{fig:runtime}
+\end{figure}
+
+% =====================================================================================
+\section{Asset pipeline}
+\label{sec:assets}
+
+The renderer never builds geometry in code: every object is read from an external \code{.obj} or \code{.ply}
+file, as the specification requires. The library holds \LibModels{} models (Figures~\ref{fig:assets-dl}
+and~\ref{fig:assets-proc}). \LibDownloaded{} of them come from \LibFiles{} downloaded files
+(Table~\ref{tab:sources}): Free3D~\cite{free3d} vehicles, buildings and a pack of seven trees, two photogrammetry scans
+of people from Renderpeople~\cite{renderpeople}, and the Stanford Bunny~\cite{turk1994}. Two of these models are
+complete only in their FBX version, so we convert them to OBJ with our own converter first (\S\ref{sec:loadsum}).
+The other \LibProcedural{} models are \emph{procedural}: \code{tools/build_assets.py} writes them as OBJ/PLY files,
+either because no download covers the category or because their labels need separate parts (\S\ref{sec:procassets}).
+The static environment is textured with photographs (\S\ref{sec:phototex}).
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/assets_downloaded.jpg}
+\caption{The \LibDownloaded{} downloaded models after import, rendered by UrbanSynth from their OBJ/PLY files
+(triangle count, class and source under each thumbnail; ``(FBX)'' marks the two models converted from FBX). The seven
+trees are cut out of a single OBJ.}
+\label{fig:assets-dl}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Downloaded models. All files are kept byte-for-byte as downloaded.}
+\label{tab:sources}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.9cm}l}
+\toprule
+\textbf{Model key} & \textbf{Source, archive} & \textbf{Files} & \textbf{Class}\\
+\midrule
+\code{car_mercedes_gls} & Free3D, \emph{Mercedes-Benz GLS 580 (2020)} & FBX $\rightarrow$ OBJ & car\\
+\code{car_mustang} & Free3D, \emph{Ford Mustang} & OBJ (MTL missing) & car\\
+\code{car_roadster} & Free3D, \emph{Roadster} & OBJ + MTL & car\\
+\code{truck_daf} & Free3D, \emph{DAF truck} & OBJ + MTL + 4 PNG & truck\\
+\code{bus_midibus} & Free3D, \emph{Bus} & OBJ (MTL missing) & bus\\
+\code{bicycle_bmx} & Free3D, \emph{BMX} (RAR archive) & OBJ (MTL missing) & bicycle\\
+\code{tree_*} (7 keys) & Free3D, \emph{Trees 9} & OBJ + MTL + 8 JPG & vegetation\\
+\code{building_apartment} & Free3D, \emph{Building} & FBX $\rightarrow$ OBJ + 4 JPG & building\\
+\code{building_house} & Free3D, \emph{Standart House} & OBJ + MTL & building\\
+\code{building_tower} & Free3D, \emph{Building} (author \emph{faruk\_joy}) & OBJ + MTL & building\\
+\code{person_rp_mei}, \code{person_rp_dennis} & Renderpeople free posed people (\emph{Mei}, \emph{Dennis}) & OBJ (30k) + 2K JPG & person\\
+\code{statue_bunny} & Stanford 3D Scanning Repository~\cite{turk1994}, \code{bun_zipper.ply} & PLY (ASCII) & static\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent Licences: Free3D models are free for personal, non-commercial use. Renderpeople's free people fall under the
+Renderpeople EULA, which does not allow redistributing the model files on their own. The Bunny may be used for research
+with credit to the Stanford Computer Graphics Laboratory. Two downloads were not used: the \emph{McLaren Senna}
+archive contains only a \code{.blend} file, and the third Renderpeople scan (\emph{Fabienne \& Percy}) is one mesh of
+two people (a piggy-back ride), which cannot receive two instance labels. Source, archive name, licence and download
+date are recorded in each manifest entry (\code{"source"}) and in \code{README.md}.
+
+\subsection{Importing downloaded models}
+\label{sec:import}
+Free models are made for studio renders and games, with other tools and conventions. None of them could be placed in a
+street as downloaded: they come with studio sets, wrong units and axes, missing materials or broken texture coordinates
+(Appendix~\ref{sec:issues} lists the problems file by file). One rule keeps the import reproducible: \emph{the downloaded
+files are never edited}. Every fix is a declarative option in the model's manifest entry and is applied at load time.
+Each model goes through five steps (Figure~\ref{fig:importsteps}); Figure~\ref{fig:import} shows them on two real cars.
+\begin{enumerate}
+\item \textbf{Inspect.} \code{tools/inspect_model.py FILE --false-color} prints what the loader found (index forms,
+  polygon sizes, objects, materials, warnings such as a missing MTL) and renders six views with one colour per
+  material, which is how unknown material names are mapped to car paint, glass, chrome, lights and tyres.
+\item \textbf{Clean.} \code{select} keeps part of the file: objects or materials by glob pattern, or a box on
+  triangle centroids. It removes studio sets and hidden helper geometry and cuts single models out of packs.
+\item \textbf{Normalise.} \code{up_axis}, \code{rotate_y_deg}, \code{fit} and \code{recenter} bring the model to
+  metres, $+Y$ up, facing $-Z$, standing on $y=0$ (\S\ref{sec:normalise}).
+\item \textbf{Restore materials.} \code{materials} overrides colours, specular terms, emission, textures and
+  \emph{roles} (headlight, tail light, glass) by glob pattern; \code{assign_materials} splits single-material
+  models into parts; \code{flip_v} and \code{uv_mode: "box"} repair texture coordinates.
+\item \textbf{Integrate.} The class, the paint material to randomise (\code{tints}), the rider seat, the generator
+  role (tree, statue) and a trunk footprint for placement.
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[st/.style={draw=bkblue, fill=bklight, rounded corners=2pt, text width=26.5mm, minimum height=23mm,
+  align=center, font=\footnotesize, inner sep=2pt}]
+\node[st] (s1) at (0,0) {\textbf{1. Inspect}\\[0.5mm]{\scriptsize \code{inspect_model.py}: index forms, n-gons, objects, warnings; one false colour per material}};
+\node[st] (s2) at (33mm,0) {\textbf{2. Clean}\\[0.5mm]{\scriptsize \code{select}: objects or materials by glob pattern, or a box on triangle centroids}};
+\node[st] (s3) at (66mm,0) {\textbf{3. Normalise}\\[0.5mm]{\scriptsize \code{up_axis}, \mbox{\code{rotate_y_deg}}, \code{fit} to the real size, \code{recenter}}};
+\node[st] (s4) at (99mm,0) {\textbf{4. Restore materials}\\[0.5mm]{\scriptsize colours, specular, emission, textures; roles; \code{flip_v}; box UVs}};
+\node[st, fill=mteallight, draw=mteal] (s5) at (132mm,0) {\textbf{5. Integrate}\\[0.5mm]{\scriptsize class, paint tints, rider seat, generator role, trunk footprint}};
+\foreach \u/\v in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[marr] (\u) -- (\v);
+\end{tikzpicture}
+\caption{Import workflow for a downloaded model. Every step is a declarative option of the model's manifest entry; the
+downloaded file itself is never edited.}
+\label{fig:importsteps}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/import_pipeline.jpg}
+\caption{Import of two Free3D cars. (a)~The file as downloaded, one false colour per material: the Mustang sits in a
+studio set with a backdrop and light cards, the Roadster on a floor between light cards and rotated by $30^\circ$.
+(b)~After \code{select}. (c)~After normalisation, with the materials as shipped: the Mustang has no MTL at all and the
+Roadster's MTL holds placeholder colours. (d)~Restored materials; the paint material is re-coloured per instance.}
+\label{fig:import}
+\end{figure}
+
+
+\subsection{Loaders and format conversion}
+\label{sec:loadsum}
+Both loaders are our own code (\code{loaders.py}). They return GPU-ready arrays: vertex positions, normals, UVs and
+colours, a 32-bit index buffer, and \emph{sub-meshes}, i.e.\ index ranges that share one material.
+\begin{itemize}
+\item \textbf{OBJ/MTL.} The file is read in one pass and the numbers are converted in bulk with numpy, so even the
+  1.47\,M-triangle Mustang file is practical. Polygons with more than four corners are triangulated by ear
+  clipping, and OBJ's separate position/UV/normal indices are merged into OpenGL's single index.
+\item \textbf{PLY.} ASCII and binary files with any element and property order; vertex colours become the diffuse colour.
+\item \textbf{Cache.} The raw parse is cached as \code{.npz}, so the whole library loads in well under a second.
+\item \textbf{FBX.} The renderer loads only OBJ and PLY. FBX downloads are converted offline by our own converter
+  \code{tools/fbx2obj.py}, which reads binary and ASCII FBX, applies the node transforms and writes OBJ + MTL.
+  Figure~\ref{fig:fbx} shows why this matters: the OBJ in the Mercedes archive has lost its tyres and glass, the FBX has not.
+\end{itemize}
+Appendix~\ref{app:impl} describes the loaders (\S\ref{sec:loaders}) and the converter (\S\ref{sec:fbx}) in detail.
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/fbx_convert.jpg}
+\caption{FBX $\rightarrow$ OBJ conversion. (a)~The OBJ shipped in the Mercedes archive, loaded with the same options:
+no tyres and no glass (the interior is visible). (b)~The FBX of the same archive converted by \code{tools/fbx2obj.py}.
+(c)~A building that was shipped only as ASCII FBX with four photo textures.}
+\label{fig:fbx}
+\end{figure}
+
+\subsection{Normalisation and material restoration}
+\label{sec:normalise}
+With $R_{up}$ the rotation that takes the declared up axis to $+Y$ and $R_y(\theta)$ the yaw, a vertex $\mathbf p$ of
+the file becomes
+\begin{gather}
+\mathbf p' = s\,R\,\mathbf p - \mathbf c,\qquad R=R_y(\theta)\,R_{up},\qquad
+s=\frac{L^\ast}{\max_j (R\mathbf p_j)_a-\min_j (R\mathbf p_j)_a},\nonumber\\
+\mathbf c = \Big(\tfrac{x_{min}+x_{max}}{2},\ y_{min},\ \tfrac{z_{min}+z_{max}}{2}\Big)\ \text{of the points } s R\mathbf p_j,
+\end{gather}
+where $L^\ast$ is the real length, height or width given by \code{fit} and $a$ the matching axis. Normals only rotate,
+$\mathbf n'=R\,\mathbf n$, because the scale is uniform. Real sizes (5.21\,m for the GLS, 4.79\,m for the Mustang, 3.9\,m
+for the truck's height) make the 3D poses, the depth maps and the occlusion between objects physically meaningful.
+
+\paragraph{Material roles.} The renderer reacts to a material's \emph{role} instead of its name: \code{headlight} and
+\code{taillight} are boosted at sunset, under overcast skies and at night, \code{lamp_light} switches on with the street lamps, and
+\code{glass} is shaded as glass. Our own models get the role from their material names, downloaded ones from the
+manifest. The renderer is opaque, so glass (role \code{glass}, or \code{d}~$<1$ in the MTL) is approximated by a dark,
+very glossy surface ($\mathbf k_d=(0.035,0.045,0.055)$, $\mathbf k_s=0.85$, $n_s=220$) whose Fresnel sky reflection
+(Eq.~\ref{eq:fresnel}) dominates at grazing angles.
+
+\paragraph{Texture coordinates.} The tree pack samples bark for leaves and leaves for bark, because its UVs were
+authored with $V$ pointing down; \code{flip_v} maps $v\mapsto1-v$. The bus has no UVs at all and a single material, so
+it would render as one flat colour. Its material uses \code{uv_mode: "box"}, a \emph{model-space box projection}
+evaluated in the fragment shader from the interpolated model-space position $\mathbf q$ and normal $\mathbf m$:
+\begin{equation}
+\mathbf{uv}=\left(\frac{h-z_{min}}{z_{max}-z_{min}},\ \frac{q_y-y_{min}}{y_{max}-y_{min}}\right),\qquad
+h=\begin{cases} q_z & |m_x|\ge|m_z| \text{ (sides)}\\ q_x & \text{otherwise (front, back)}\end{cases},
+\end{equation}
+with horizontal faces ($|m_y|$ dominant) left untextured. The bounds are those of the normalised mesh, so a single
+procedural livery (\code{bus_livery.png}, Figure~\ref{fig:uvfix}e) wraps the sides, and its central strip, where the
+window band has no pillars, becomes the windscreen and rear window. The projection is done in model space, so the
+texture moves with the bus, whereas the world-space mapping used for buildings would make it slide.
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/uv_fixes.jpg}
+\caption{Texture-coordinate repairs declared in the manifest. (a,\,b)~Tree from the Free3D pack before and after
+\code{flip_v}. (c--e)~The UV-less bus before and after model-space box projection of a procedural livery, which is
+tinted per instance.}
+\label{fig:uvfix}
+\end{figure}
+
+\subsection{Procedural models}
+\label{sec:procassets}
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/assets_procedural.jpg}
+\caption{The \LibProcedural{} procedural models (road, sidewalk and ground primitives not shown). They are OBJ/PLY files
+written by \code{tools/build_assets.py} from boxes, cylinders, spheres, extrusions and ear-clipped plates, and loaded by
+the same loaders as the downloaded models.}
+\label{fig:assets-proc}
+\end{figure}
+\code{tools/build_assets.py} composes boxes, cylinders, (ico)spheres, tori, extruded profiles and ear-clipped plates
+with positions, normals and UVs, and writes OBJ/MTL or PLY files at metric scale (Figure~\ref{fig:assets-proc}). We keep
+procedural models where they carry information that a downloaded model would not: the traffic light and the signs
+have their pole as a separate material labelled \code{pole}, so their boxes cover only the signal head or the sign
+face, as in Cityscapes and COCO; the three person poses share the \code{shirt}, \code{pants}, \code{skin},
+\code{hair} and \code{helmet} materials for appearance randomisation, and the riding pose has its origin on the seat so
+it can be attached to any two-wheeler (the scans stand or walk and cannot ride); the scooter is the typical
+Vietnamese motorbike, for which no free OBJ was found.
+The planter is a binary PLY with per-vertex colours, the plinth reuses the sidewalk box with a concrete texture, the
+building, sidewalk and ground are unit primitives scaled per instance, and the road ($14\times360$\,m) and the crosswalk
+are modelled at their real size.
+
+\subsection{Photographic textures}
+\label{sec:phototex}
+The static street is textured with photogrammetry from ambientCG~\cite{ambientcg} (CC0, public domain), fetched and prepared by
+\code{tools/import_textures.py}: five building facades, an asphalt, two paving stones, a grass and a concrete
+(Figure~\ref{fig:textures}).
+\begin{itemize}
+\item \textbf{Facades.} Each 2K pack provides colour, roughness, metalness and normal maps. Glass is the only metallic
+  part of a facade, so the metalness map thresholded at 0.5 is an exact \emph{window mask}; it is stored in the alpha
+  channel of the facade PNG. Counting the bright runs of the mask's column and row means gives the number of window
+  columns and floors of the tiling texture (e.g.\ $6\times6$, Figure~\ref{fig:facadecells}); the tile is then given a height of
+  $\text{floors}\times3.2$\,m and the width that keeps the pixel aspect, so every floor is exactly as high as the floors
+  the generator counts.
+\item \textbf{Road.} \code{build_assets.py} tiles the asphalt photograph at its real size (2\,m) into a
+  $2048^2$ texture covering $14\times12$\,m, scales it to a mean albedo of 0.30, modulates it with low-frequency value
+  noise against visible repetition, and paints the lane markings at their metric positions with worn, partly
+  transparent paint and darker tyre tracks.
+\item \textbf{Sidewalk, ground, plinth.} Red brick pavers (1.55\,m tile) or grey slabs (3.5\,m), chosen per scene,
+  grass (1.4\,m) and concrete (1.1\,m), all mapped in world space at their real size.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[0.92\linewidth]{figures/facade_cells.jpg}
+\caption{From a texture pack to a facade tile (\emph{Facade018A}). (a)~Colour map with the detected window cells.
+(b)~Window mask from the metalness map, with its column and row means (blue) and the half-range threshold (red); each
+bright run is one window column or floor. (c)~The tile gets $6\times3.2$\,m $=19.2$\,m of height, so its floors match
+the generator's floor height. The tile is also rolled so that its edges run through walls, not windows.}
+\label{fig:facadecells}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/textures.jpg}
+\caption{Photographic textures. (a)~Colour of the facade \emph{Facade018A}; (b)~window mask from its metalness map;
+(c,\,d)~a building by day and at night, when a random subset of the window cells is lit (\S\ref{sec:render});
+(e)~detail of the road texture: photographed asphalt with painted markings.}
+\label{fig:textures}
+\end{figure}
+
+% =====================================================================================
+\section{Rendering pipeline}
+\label{sec:render}
+
+\subsection{GPU resources and transformations}
+A hidden GLFW window provides an OpenGL~3.3 \emph{core-profile} context; all rendering goes to off-screen
+framebuffer objects of the requested resolution. Each mesh is uploaded once into a VAO with one interleaved VBO
+(position, normal, UV, colour: 11 floats per vertex) and an EBO of 32-bit indices. Textures are uploaded as
+\code{GL_SRGB8_ALPHA8} with mip-maps and $8\times$ anisotropic filtering, so they are linearised in hardware before
+lighting. Per object the vertex shader applies
+\begin{equation}
+M = T(\mathbf{p})\,R_y(\theta)\,S(\mathbf{s}),\qquad N=\left(M_{3\times3}^{-1}\right)^{\!\top},\qquad
+\mathbf{x}_{clip}=P\,V\,M\,\mathbf{x},
+\end{equation}
+where $N$ keeps normals correct under the non-uniform scaling used for buildings and sidewalks, $V$ is the
+inverse of the camera pose and $P$ the perspective projection with vertical field of view $\phi$ and
+near/far planes $0.25$\,m / $800$\,m. Riders are attached to their vehicle by a parent transform
+$M_{rider}=M_{vehicle}\,T(\mathbf{seat})$. Figure~\ref{fig:transforms} summarises the chain of spaces.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[sp/.style={draw=bkblue,fill=bklight,rounded corners=2pt,minimum height=8mm,minimum width=19mm,align=center,font=\footnotesize},
+  ex/.style={font=\scriptsize,align=center,text width=27mm,anchor=north}]
+\node[sp] (o) at (0,0) {object space};
+\node[sp] (w) at (3.3,0) {world};
+\node[sp] (v) at (6.6,0) {view (eye)};
+\node[sp] (c) at (9.9,0) {clip};
+\node[sp] (n) at (13.2,0) {NDC};
+\node[sp,fill=accentlight,draw=accent] (p) at (16.5,0) {pixels};
+\draw[marr] (o) -- node[above,font=\scriptsize]{$M$} (w);
+\draw[marr] (w) -- node[above,font=\scriptsize]{$V$} (v);
+\draw[marr] (v) -- node[above,font=\scriptsize]{$P$} (c);
+\draw[marr] (c) -- node[above,font=\scriptsize]{$\div w$} (n);
+\draw[marr] (n) -- node[above,font=\scriptsize]{viewport} (p);
+\node[ex] at ([yshift=-1.5mm]o.south) {metres, $+Y$ up,\\ model faces $-Z$};
+\node[ex] at ([yshift=-1.5mm]w.south) {$M=T(\mathbf p)R_y(\theta)S(\mathbf s)$\\ normals: $N=(M_{3\times3}^{-1})^{\top}$};
+\node[ex] at ([yshift=-1.5mm]v.south) {$V$ = inverse camera pose; the label pass stores $-z_{view}$ here};
+\node[ex] at ([yshift=-1.5mm]c.south) {$P$: perspective, FOV $\phi$,\\ near 0.25\,m, far 800\,m};
+\node[ex] at ([yshift=-1.5mm]n.south) {$[-1,1]^3$ after the\\ perspective divide};
+\node[ex] at ([yshift=-1.5mm]p.south) {$W\times H$, origin at\\ the bottom left};
+\end{tikzpicture}}
+\caption{Chain of coordinate spaces in the vertex shader. The label pass writes the view-space depth $-z_{view}$ before the
+projection, which is why the exported depth is exact and metric rather than the non-linear z-buffer value.}
+\label{fig:transforms}
+\end{figure}
+
+\subsection{Render passes}
+Table~\ref{tab:passes} lists the five passes executed for every frame, and Figure~\ref{fig:passes} shows what each of
+them produces for one frame. Objects outside the view frustum (planes
+extracted from $PV$ with the Gribb--Hartmann method~\cite{gribb2001}) are skipped, and the shadow pass is culled
+against the light frustum.
+
+\begin{table}[H]
+\centering\small
+\caption{Render passes per frame.}
+\label{tab:passes}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Pass} & \textbf{Target} & \textbf{Purpose}\\
+\midrule
+1. Shadow & \code{DEPTH24} texture $4096^2$ & Depth from the sun through an orthographic frustum fitted to the visible street\\
+2. Sky & MSAA colour & Full-screen triangle; per-pixel view ray $\rightarrow$ analytic sky, sun, clouds, stars\\
+3. Beauty & \code{RGBA8} + \code{DEPTH32F}, $4\times$ MSAA $\rightarrow$ resolved texture & Shaded RGB image\\
+4. Label (MRT) & \code{R32UI} id + \code{R32F} depth + \code{DEPTH32F}, 1 sample & Per-pixel instance/part id and metric depth\\
+5. Amodal & label FBO, colour writes off & Un-occluded area of every object via \code{GL_SAMPLES_PASSED} queries\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/passes.jpg}
+\caption{The buffers of the five passes for one generated frame, read back from the GPU. 1: the shadow map seen from the
+sun (only shadow casters; rank-equalised for display). 2: the sky pass alone. 3: the resolved beauty image. 4a/4b: the two
+render targets of the label pass, label ids (one colour per id) and metric depth. 5: for one partly hidden car, its
+visible pixels (green) and the part of its amodal area that other objects hide (red).}
+\label{fig:passes}
+\end{figure}
+
+\paragraph{Shadow mapping~\cite{williams1978}.} The sun is a directional light, so the light-space projection is orthographic,
+centred $0.65R$ in front of the camera with a half-extent $R$ of 80\,m for the dashcam (100\,m for elevated cameras),
+i.e.\ 3.9\,cm (4.9\,cm) per shadow texel. The light-space origin is snapped to whole texels so that shadows do not shimmer when the camera
+moves in a sequence. Acne is removed with \emph{normal-offset} lookups (the lookup point is pushed along the
+normal by 1.5--3.5 texels depending on $\mathbf n\cdot\mathbf l$) plus \code{glPolygonOffset} in the shadow pass.
+Edges are softened by $3\times3$ percentage-closer filtering~\cite{reeves1987} on a \code{sampler2DShadow}, so
+each tap is itself bilinearly filtered (Figure~\ref{fig:shadow}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.8]
+\begin{scope}
+\fill[gray!12] (-3.2,-1.4) rectangle (3.2,6.6);
+\draw[step=0.4,gray!35,very thin] (-2.6,-0.91) grid (2.6,4.29);
+\draw[thick,accent] (-2.6,-0.91) rectangle (2.6,4.29);
+\fill[bkblue] (0,0) -- (-0.3,-0.45) -- (0.3,-0.45) -- cycle;
+\draw[bkblue,thick] (0,0) -- (-2.4,5.8); \draw[bkblue,thick] (0,0) -- (2.4,5.8);
+\draw[|-|,font=\scriptsize] (-2.9,-0.91) -- node[left,align=right]{$2R$\\160\,m} (-2.9,4.29);
+\fill[accent] (0,1.69) circle (2pt);
+\draw[densely dotted] (0,0) -- node[right=2.5mm,font=\scriptsize]{$0.65R$} (0,1.69);
+\node[font=\scriptsize,align=center] at (0,6.1) {(a) top view: light frustum\\ centred $0.65R$ ahead};
+\node[font=\scriptsize,bkblue,below] at (0,-0.5) {camera};
+\end{scope}
+\begin{scope}[xshift=6.3cm,yshift=0.6cm]
+\fill[gray!20] (-1.8,0) rectangle (1.8,-0.35);
+\draw[thick] (-1.8,0) -- (1.8,0);
+\fill (0,0) circle (1.6pt) node[below=2pt,font=\scriptsize]{$\mathbf x$};
+\draw[-{Stealth},thick,mteal] (0,0) -- (0,1.2) node[left,font=\scriptsize]{$\mathbf n$};
+\fill[mteal] (0,0.65) circle (1.6pt) node[right,font=\scriptsize,align=left]{$\mathbf x+k\,\mathbf n$\\$k$: 1.5--3.5 texels};
+\draw[-{Stealth},accent,thick] (1.8,2.6) -- (0.25,0.9) node[pos=0,above,font=\scriptsize]{to the sun $\mathbf l$};
+\node[font=\scriptsize,align=center] at (0,3.6) {(b) normal-offset lookup};
+\end{scope}
+\begin{scope}[xshift=11.2cm,yshift=1.4cm]
+\foreach \i in {0,1,2} \foreach \j in {0,1,2} {\fill[gray!25] (\i*0.62-0.9,\j*0.62) rectangle ++(0.55,0.55);}
+\fill[gray!65] (-0.28,0.62) rectangle ++(0.55,0.55);
+\node[font=\scriptsize,align=center] at (0,2.8) {(c) $3\times3$ PCF taps on a\\ \code{sampler2DShadow}};
+\node[font=\scriptsize,align=center,text width=34mm] at (0,-0.8) {each tap is a hardware depth comparison, bilinearly filtered};
+\end{scope}
+\end{tikzpicture}
+\caption{Shadow-map mechanism. (a) The orthographic light frustum covers $2R\times2R$ ($R=80$\,m for the dashcam) around a
+point $0.65R$ in front of the camera, where detail matters most; $4096^2$ texels give 3.9\,cm per texel, and the
+light-space origin is snapped to whole texels so that shadows do not shimmer in sequences. (b) The shadow map is sampled at
+a point pushed along the normal, which removes self-shadowing acne. (c) Nine hardware-filtered comparisons are averaged
+for soft edges.}
+\label{fig:shadow}
+\end{figure}
+
+\paragraph{Sky.} A full-screen triangle generated from \code{gl_VertexID} reconstructs the world-space view ray
+$\mathbf d = \text{normalize}\big((PV_{rot})^{-1}(x_{ndc},y_{ndc},1,1)\big)$. The sky radiance blends horizon and zenith
+colours with $t=d_y^{0.45}$ and adds a sun glow, a sun disk, fbm value-noise clouds projected onto a virtual cloud plane
+($\mathbf d_{xz}/(d_y+0.12)$), and hashed stars at night. The same function supplies the environment reflection
+in the beauty pass.
+
+\paragraph{Shading model.} All lighting is computed in linear space. For a surface with albedo $\boldsymbol\rho$
+(material colour $\times$ texture $\times$ vertex colour), specular colour $\mathbf k_s$ and exponent $n_s$:
+\begin{align}
+\mathbf L ={}& \boldsymbol\rho\,\mathbf E_{sun}\,(\mathbf n\!\cdot\!\mathbf l)^+\,s(\mathbf x)
+  && \text{Lambert diffuse}\nonumber\\
+&+ \tfrac{n_s+8}{100}\,\mathbf k_s\,\mathbf E_{sun}\,(\mathbf n\!\cdot\!\mathbf h)^{+\,n_s}(\mathbf n\!\cdot\!\mathbf l)^+\,s(\mathbf x)
+  && \text{Blinn--Phong specular~\cite{blinn1977}}\nonumber\\
+&+ \boldsymbol\rho\;\text{mix}\big(\mathbf A_{gnd},\mathbf A_{sky},\tfrac{1+n_y}{2}\big)
+  && \text{hemispheric ambient}\nonumber\\
+&+ \textstyle\sum_i \mathbf L_{lamp,i}
+  && \text{street lamps}\\
+\mathbf L \leftarrow{}& \text{mix}\big(\mathbf L,\ \text{sky}(\text{reflect}(-\mathbf v,\mathbf n)),\ \min(0.85F,0.9)\big) + \mathbf k_e
+  && \text{reflection, emission}\nonumber\\
+F ={}& r + (1-r)(1-\mathbf n\!\cdot\!\mathbf v)^5
+  && \text{Fresnel~\cite{schlick1994}}\label{eq:fresnel}\\
+\mathbf C ={}& \Big(\text{ACES}\big(e\cdot\text{mix}(\mathbf L_{fog},\mathbf L,\ e^{-\sigma d})\big)\Big)^{1/2.2}
+  && \text{fog, tone map, gamma}
+\end{align}
+$s(\mathbf x)\in[0,1]$ is the PCF shadow term and $r$ a reflectivity derived from the MTL \code{Ks}/\code{Ns}
+(glass, car paint, metal). Street lamps at night are down-facing spot lights with a smooth range window,
+$\mathbf L_{lamp}=\boldsymbol\rho\,\mathbf E\,(\mathbf n\!\cdot\!\mathbf l)^+\,\text{smoothstep}(0.3,0.8,l_y)\,w(d)^2/(1+0.1d^2)$.
+Exponential fog with density $\sigma$ blends towards the horizon colour, $e$ is the exposure, and
+ACES is the Narkowicz fit of the filmic tone curve~\cite{narkowicz2016}. Emissive terms $\mathbf k_e$ (from MTL
+\code{Ke} or the manifest) light the materials whose role is a head or tail light (boosted $\times2$ at sunset and under overcast skies
+and $\times8$ at night), the active traffic-light lamp, the lamp heads and, at night, randomly lit windows taken from the
+facade's alpha-channel window mask.
+
+\paragraph{World-space facade mapping.} Most buildings are a single unit cube scaled per instance. Mesh UVs would
+stretch the windows, so the facade material uses \emph{world-space planar mapping}: on vertical faces
+$\mathbf{uv} = (x\text{ or }z,\ y)\oslash(w_t,\ h_t)$, where $w_t\times h_t$ is the real size of the facade tile
+(\S\ref{sec:phototex}), e.g.\ $19.2\times19.2$\,m for six floors of 3.2\,m. Windows and floors therefore keep their real
+size whatever the building size, and the street-level floor lines up with $y=0$. At night every window cell
+$\mathbf c=\lfloor \mathbf{uv}\odot(\text{columns},\text{floors})\rfloor$ is lit with probability $p_{lit}\in[0.25,0.6]$,
+decided by a hash of $\mathbf c$, with a warm or cool tint, a brightness that grows towards the ceiling and is modulated
+by the photographed glass, and only where the window mask (alpha) is set. The same mapping also tiles the paving,
+grass and concrete at their real sizes; the asphalt is baked at its real size into the $14\times12$\,m road texture,
+which the road mesh maps with its own UVs. (Without the downloaded textures \code{build_assets.py} falls back to
+procedural facades with a shop-front ground floor, switched with \code{textureGrad} to avoid mip seams.)
+
+\paragraph{Label pass (MRT).} The same draw list is rendered again with a tiny program whose fragment shader
+writes two outputs at once: the frame-local \emph{label id} of the sub-mesh (\code{uint} into \code{R32UI}) and
+the view-space depth $-z_{view}$ (\code{float} into \code{R32F}). Depth is interpolated
+perspective-correctly by the rasteriser and is therefore exact metric z-depth. This pass is \emph{not}
+multisampled: anti-aliasing would blend ids at object borders, whereas labels must be hard. Each instance
+gets its own id. Parts listed in \code{part_labels} (light and sign poles) get a separate id that maps to the
+\code{pole} class.
+
+\paragraph{Amodal pass (occlusion statistics).} To know how much of an object is hidden we need its
+\emph{un-occluded} area $|A_i|$. For each thing in the frustum we clear the depth buffer, draw the object alone
+with \code{GL_LESS}, then draw it again with \code{GL_EQUAL} inside a \code{GL_SAMPLES_PASSED} occlusion
+query. The second pass counts every covered pixel exactly once, even for non-convex meshes: only the front-most
+fragment of a pixel passes the \code{GL_EQUAL} test, and a stencil test (\code{EQUAL 0}, then \code{INCR}) lets only the
+first such fragment through, so duplicated coplanar faces, which the Mercedes model contains, are not counted twice.
+\code{gl_Position} is declared \code{invariant} so both draws produce identical depths. All queries are issued before any
+result is read back, so the GPU never stalls between objects. Figure~\ref{fig:amodal} shows the mechanism and one example.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[node distance=3mm, s/.style={draw=accent,fill=accentlight,rounded corners=1.5pt,font=\footnotesize,align=left,text width=47mm,inner sep=2pt,minimum height=15mm}]
+\node[s] (p0) {\textbf{for each thing in the frustum}\\ clear depth and stencil; colour writes off; label FBO (1 sample)};
+\node[s, right=of p0] (p1) {\textbf{pass 1}: draw the object \emph{alone} with \code{GL_LESS}\\ $\rightarrow$ its own nearest depth per pixel};
+\node[s, right=of p1] (p2) {\textbf{pass 2}: \code{GL_EQUAL}, stencil \code{EQUAL 0}/\code{INCR}, inside a \code{GL_SAMPLES_PASSED} query
+  $\rightarrow$ $|A_i|$ = covered pixels, each counted once};
+\draw[marr] (p0) -- (p1); \draw[marr] (p1) -- (p2);
+\end{tikzpicture}\\[2mm]
+\safeimg[\linewidth]{figures/amodal.jpg}
+\caption{Amodal area by occlusion queries. Top: the two draws per object. Bottom: a roadster partly hidden by the
+car in front; (b) its visible mask from the label buffer, $|V|=1{,}472$ pixels; (c) the object drawn alone,
+$|A|=3{,}788$ pixels; (d) occlusion $=1-|V|/|A|=0.61$ (green: visible, red: hidden).}
+\label{fig:amodal}
+\end{figure}
+
+% =====================================================================================
+\section{Scene generation}
+\label{sec:gen}
+
+\subsection{Street layout}
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.3]
+\fill[gray!30] (-17,-3) rectangle (-12,31);
+\fill[gray!30] (12,-3) rectangle (17,31);
+\foreach \y in {-3,4,9,17,24} {\draw[white,thick] (-17,\y) -- (-12,\y); \draw[white,thick] (12,\y) -- (17,\y);}
+\fill[red!12] (-11.5,-3) rectangle (-7,31);
+\fill[red!12] (7,-3) rectangle (11.5,31);
+\fill[gray!65] (-7,-3) rectangle (7,31);
+\draw[white,thick] (-6.75,-3) -- (-6.75,31); \draw[white,thick] (6.75,-3) -- (6.75,31);
+\draw[white,thick,dash pattern=on 3pt off 6pt] (-3.5,-3) -- (-3.5,31);
+\draw[white,thick,dash pattern=on 3pt off 6pt] (3.5,-3) -- (3.5,31);
+\draw[yellow!85!orange,thick] (-0.15,-3) -- (-0.15,31); \draw[yellow!85!orange,thick] (0.15,-3) -- (0.15,31);
+\foreach \x in {-6,...,6} \fill[white] (\x-0.25,19) rectangle (\x+0.25,23);
+\fill[white] (0,16.6) rectangle (7,16.9);
+\foreach \x in {1.75,5.25} \draw[-{Stealth[length=2mm]},very thick,white] (\x,6) -- (\x,12);
+\foreach \x in {-1.75,-5.25} \draw[-{Stealth[length=2mm]},very thick,white] (\x,12) -- (\x,6);
+\fill[orange] (7.6,25.0) circle (0.45); \draw[orange,thick] (7.6,25.0) -- (3.4,25.0);
+\node[font=\tiny,right] at (8,25.0) {traffic light};
+\fill[green!50!black] (8.3,3) circle (0.9); \fill[green!50!black] (-8.3,10) circle (0.9);
+\fill[green!50!black] (8.3,27) circle (0.9); \fill[green!50!black] (-8.3,26) circle (0.9);
+\fill[blue!80!black] (1.75,-1) -- ++(-0.7,-1.2) -- ++(1.4,0) -- cycle;
+\node[font=\scriptsize,below] at (1.75,-3) {dashcam};
+\fill[red!70!black] (-9.5,-0.5) -- ++(-0.7,-1.2) -- ++(1.4,0) -- cycle;
+\node[font=\scriptsize,below] at (-9.5,-3) {CCTV (4.5--9\,m)};
+\node[font=\scriptsize,below] at (-1.75,-4.6) {drone: 14--28\,m above};
+\node[font=\tiny] at (1.75,-5.5) {};
+\foreach \x/\l in {1.75/0,5.25/1,-1.75/2,-5.25/3} \node[font=\tiny,white] at (\x,1.5) {lane \l};
+\node[font=\scriptsize,rotate=90] at (-9.25,14) {sidewalk};
+\node[font=\scriptsize,rotate=90] at (9.25,10) {sidewalk};
+\node[font=\scriptsize,rotate=90] at (-14.5,14) {buildings};
+\node[font=\scriptsize,rotate=90] at (14.5,14) {buildings};
+\node[font=\scriptsize,white,fill=gray!65,inner sep=1pt] at (3.5,24.3) {crosswalk};
+\draw[-{Stealth}] (19,-3) -- (19,2) node[above,font=\scriptsize] {$-Z$};
+\draw[-{Stealth}] (19,-3) -- (23,-3) node[right,font=\scriptsize] {$+X$};
+\draw[|-|] (-7,32) -- (7,32) node[midway,above,font=\scriptsize] {14\,m (4 lanes)};
+\end{tikzpicture}
+\caption{Top view of the generated street (not to scale along $Z$). Ego-direction lanes 0--1 drive towards $-Z$,
+oncoming lanes 2--3 towards $+Z$ (right-hand traffic as in Vietnam).}
+\label{fig:layout}
+\end{figure}
+
+The generator (\code{generator.py}) builds a 360\,m straight urban street (Figure~\ref{fig:layout}).
+All randomness comes from a seeded \code{numpy} generator, so every image can be regenerated exactly. The stages run in a
+fixed order (Figure~\ref{fig:genstages}) and share one 2D occupancy list: the camera rig is sampled after the static
+street but \emph{before} the traffic, because the traffic is laid out around the camera and the ego vehicle's lane is
+reserved first.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{0.99\linewidth}{!}{%
+\begin{tikzpicture}[g/.style={draw=mteal,fill=mteallight,rounded corners=1.5pt,font=\scriptsize\bfseries,minimum height=9mm,text width=15.2mm,align=center,inner sep=1pt},
+  d/.style={font=\scriptsize,text width=16mm,align=center,anchor=north}]
+\foreach \t/\x [count=\k from 0] in {seed/0,{lighting\\preset}/1,{street,\\sidewalks}/2,buildings/3,{crosswalk,\\lights}/4,{lamps,\\signs}/5,{trees,\\statue}/6,{camera\\rig}/7,traffic/8,{pedes-\\trians}/9}
+  \node[g] (g\k) at (\x*19mm,0) {\t};
+\foreach \k [evaluate=\k as \n using int(\k+1)] in {0,...,8} \draw[marr] (g\k) -- (g\n);
+\node[d] at ([yshift=-1.5mm]g0.south) {one RNG\\ per scene};
+\node[d] at ([yshift=-1.5mm]g1.south) {sun, sky,\\ fog, exposure};
+\node[d] at ([yshift=-1.5mm]g2.south) {road, paving,\\ terrain};
+\node[d] at ([yshift=-1.5mm]g3.south) {photo blocks,\\ tube houses,\\ landmarks};
+\node[d] at ([yshift=-1.5mm]g4.south) {55\,\%; light\\ states};
+\node[d] at ([yshift=-1.5mm]g5.south) {25--32\,m apart;\\ 1--4 signs};
+\node[d] at ([yshift=-1.5mm]g6.south) {crown fitted\\ to the gap};
+\node[d] at ([yshift=-1.5mm]g7.south) {3 rigs; ego\\ lane reserved};
+\node[d] at ([yshift=-1.5mm]g8.south) {per lane, gaps\\ $2\,\text{m}+\mathrm{Exp}(\mu)$};
+\node[d] at ([yshift=-1.5mm]g9.south) {sidewalks,\\ crossing};
+\draw[thick,gray!70,|-|] ([yshift=-15mm]g4.south west) -- node[below=1pt,font=\scriptsize,text=black]{every placed object reserves its footprint in one occupancy list (Figure~\ref{fig:topdown})} ([yshift=-15mm]g9.south east);
+\end{tikzpicture}}%
+\caption{Stages of \code{StreetGenerator.generate}. A scene specification (\S\ref{sec:manual}) runs the same stages with
+some of them forced or replaced by the user's objects.}
+\label{fig:genstages}
+\end{figure}
+\begin{itemize}
+\item \textbf{Static environment:}
+  \begin{itemize}
+  \item \emph{Street:} terrain plane, a 4-lane road (lane markings come from its texture) and sidewalks of random
+    width (3--5\,m), tint and paving texture.
+  \item \emph{Buildings} on both sides. With probability 0.25 a building slot holds one of the three downloaded
+    buildings, scaled by 0.9--1.1 and turned towards the street. Otherwise it holds a facade block with 2--14 floors,
+    a random photo facade and a random tint; the block is 8--22\,m wide, or 4--6.5\,m for Vietnamese ``tube houses''
+    (30\%). Occasional gaps and a row of buildings that closes the vista complete the skyline.
+  \item \emph{Trees and planters} every 8--16\,m. A slot is planted with probability 0.7, with a tree in 80\% of cases.
+    The tree is drawn uniformly from the downloaded species whose crown fits between the kerb and the facade, and scaled
+    by 0.85--1.15; wide trees therefore appear only in front of gaps or deep setbacks.
+  \item \emph{Street furniture:} street lamps every 25--32\,m, 1--4 traffic signs, and with probability 0.35 the
+    Stanford Bunny as a bronze or stone statue on a concrete plinth.
+  \item \emph{Crossing} (55\%): a zebra crossing with one or two overhead traffic lights in random states and a
+    matching stop line.
+  \end{itemize}
+\item \textbf{Traffic:} each lane is filled front-to-back with gaps drawn from $2\,\text{m}+\text{Exp}(\mu)$, where the mean
+  gap $\mu\in[5,22]$\,m is sampled per scene to vary density. Classes are drawn with weights motorbike 0.42, car
+  0.36, truck 0.08, bicycle 0.08, bus 0.06, and the concrete model is drawn uniformly within its class (three cars).
+  Motorbikes come in side-by-side groups of 1--3,
+  each with a helmeted rider attached as a separate \code{person} instance (role \code{rider}). Outer lanes
+  become parking lanes with probability 0.4. Each object gets a random paint colour from a realistic palette,
+  a heading jitter of $\pm2^\circ$ ($\pm5^\circ$ for two-wheelers) and, in moving lanes, a lateral jitter.
+\item \textbf{Pedestrians:} 4--14 standing or walking people on the sidewalks, plus 0--4 crossing at the
+  zebra crossing. Walking people are drawn from the procedural walker and the two Renderpeople scans (manifest
+  role \code{walking}); procedural people get randomised skin, hair, shirt and trouser colours. Parked bicycles appear
+  occasionally.
+\item \textbf{Collision-free placement:} every object placed on the street or sidewalk reserves the axis-aligned
+  rectangle of its rotated footprint in a 2D occupancy list; a candidate overlapping an existing one is rejected
+  (pedestrians on the zebra crossing only avoid each other). A tree reserves the radius of its foliage below
+  2.2\,m (measured from its mesh), is stepped back from the kerb until no foliage below 4.2\,m (bus and truck height)
+  hangs over the road; if its whole crown then does not fit between the kerb and the facade, it is shrunk to scale
+  0.85 or replaced by another species. Trees whose crown would contain the camera are removed. The ego vehicle (dashcam)
+  and the crosswalk are reserved before any traffic or pedestrian is placed. Figure~\ref{fig:topdown} shows the result
+  from above.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/topdown.jpg}
+\caption{Collision-free placement, seen from straight above (scene seed~42, buildings hidden). Outlines show the
+footprints that vehicles (with a 0.3\,m margin), two-wheelers (0.25\,m) and pedestrians reserve, and the foliage radius
+below 2.2\,m that each tree reserves; street furniture also reserves its footprint but is not outlined here.}
+\label{fig:topdown}
+\end{figure}
+
+\subsection{Lighting, weather and backgrounds}
+Table~\ref{tab:lighting} lists the six presets. Within a preset, the sun elevation, the sun azimuth (0--360$^\circ$),
+the sky colours ($\pm0.04$), the sun and ambient colours ($\pm0.03$), intensities ($\pm10\%$), cloud cover, fog density ($\times$0.6--1.5) and exposure
+($\times$0.9--1.12) are jittered. With probability 0.12 (never at night) the scene is in heavy fog ($\sigma=0.012$--$0.03$\,m$^{-1}$),
+and Gaussian sensor noise ($\sigma\le2.5$ grey levels) is added to the saved RGB image only. Backgrounds vary through
+the sky, clouds, five photographic facades and three downloaded buildings with random tints, two pavings and the random
+building skyline.
+Figure~\ref{fig:tod} shows the same street under all presets.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Time-of-day presets.}
+\label{tab:lighting}
+\begin{tabularx}{\linewidth}{lccccX}
+\toprule
+\textbf{Preset} & \textbf{Sun elev.} & \textbf{Sun int.} & \textbf{Ambient} & \textbf{Exposure} & \textbf{Notes}\\
+\midrule
+morning & 10--25$^\circ$ & 2.8 & 0.85 & 1.0 & warm sun, long shadows\\
+noon & 50--75$^\circ$ & 3.2 & 0.90 & 0.95 & short hard shadows\\
+afternoon & 25--45$^\circ$ & 3.0 & 0.88 & 1.0 & --\\
+sunset & 2--9$^\circ$ & 2.6 & 0.65 & 1.15 & orange sun and sky, low glare\\
+overcast & 35--65$^\circ$ & 0.6 & 1.55 & 1.05 & soft light, full cloud cover, more fog\\
+night & moon 25--50$^\circ$ & 0.10 & 0.25 & 1.8 & lamp spot lights, lit windows, stars, headlights $\times8$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/time_of_day.jpg}
+\caption{One street (seed 42) rendered under the six lighting presets.}
+\label{fig:tod}
+\end{figure}
+
+\subsection{Camera rigs}
+Three rigs cover the two target applications (Table~\ref{tab:rigs}, Figure~\ref{fig:rigs}). The image size is
+$1280\times720$ by default and configurable.
+
+\begin{table}[H]
+\centering\small
+\caption{Camera rigs (default sampling weights 0.6 / 0.25 / 0.15).}
+\label{tab:rigs}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Rig} & \textbf{Sampling}\\
+\midrule
+dashcam & In lane 0 (70\%) or 1, $x\pm0.3$\,m, height 1.25--1.75\,m, yaw $\pm5^\circ$, pitch $-5$--$1^\circ$, roll $\pm1.5^\circ$, vertical FOV 50--75$^\circ$\\
+CCTV & On a sidewalk 0.3--2.5\,m from the kerb, height 4.5--9\,m, looking at a road point 15--35\,m ahead, FOV 55--75$^\circ$\\
+drone & Above the road, height 14--28\,m, looking 15--30\,m ahead (pitch $\approx-30$ to $-60^\circ$), FOV 60--80$^\circ$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[0.92\linewidth]{figures/camera_rigs.jpg}
+\caption{Camera rigs (dashcam, CCTV, drone) and a heavy-fog example.}
+\label{fig:rigs}
+\end{figure}
+
+\subsection{Dynamic scenes and tracking}
+\label{sec:dynamic}
+In \emph{sequence} mode a scene is advanced with a small traffic simulator between frames ($\Delta t = 1/\text{fps}$).
+Each vehicle $i$ follows the nearest object ahead of it in its own lane, including the ego vehicle and a
+red/yellow stop line, with a simplified intelligent-driver rule~\cite{treiber2000}:
+\begin{equation}
+v_i = \text{clip}\!\left(\frac{g_i - s_0}{T_h},\ 0,\ v_i^{des}\right),\qquad
+g_i = (\mathbf p_{lead}-\mathbf p_i)\cdot\mathbf h_i - \tfrac{L_i+L_{lead}}{2},
+\end{equation}
+with stand-still distance $s_0=2$\,m and time headway $T_h=1.2$\,s (Figure~\ref{fig:idm}). Vehicles therefore queue at
+red lights and never overlap. Pedestrians walk at constant speed and riders inherit their vehicle's pose. The dashcam moves
+with the ego speed and obeys the same rule. Object \code{uid}s persist across frames and serve as track ids
+(Figure~\ref{fig:seq}). They are exported as MOTChallenge ground truth~\cite{milan2016} and as \code{track_id}
+fields in COCO (with \code{video_id}/\code{frame_id} on images).
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[scale=0.95]
+% (a) gap definition
+\fill[gray!25] (-0.3,-0.75) rectangle (8.4,0.75);
+\draw[white,thick,dash pattern=on 6pt off 6pt] (-0.3,0.75) -- (8.4,0.75);
+\draw[thick,fill=bkblue!35,rounded corners=2pt] (0,-0.4) rectangle (2.0,0.4); \node[font=\scriptsize] at (1.0,0) {$i$};
+\draw[thick,fill=accent!40,rounded corners=2pt] (5.0,-0.4) rectangle (7.4,0.4); \node[font=\scriptsize] at (6.2,0) {lead};
+\draw[-{Stealth},thick] (1.0,0) -- (1.0,0) ++(0,0) ; \draw[-{Stealth},thick,bkblue] (2.05,0) -- (2.9,0) node[right,font=\scriptsize]{$\mathbf h_i$};
+\fill (1.0,-0.9) circle (1.2pt) node[below,font=\scriptsize]{$\mathbf p_i$};
+\fill (6.2,-0.9) circle (1.2pt) node[below,font=\scriptsize]{$\mathbf p_{lead}$};
+\draw[|-|,thick] (2.0,0.95) -- node[above,font=\scriptsize]{gap $g_i$} (5.0,0.95);
+\draw[|-|] (0,-1.55) -- node[below,font=\scriptsize]{$L_i$} (2.0,-1.55);
+\draw[|-|] (5.0,-1.55) -- node[below,font=\scriptsize]{$L_{lead}$} (7.4,-1.55);
+\draw[red!70!black,very thick] (8.1,-0.75) -- (8.1,0.75);
+\node[font=\scriptsize,align=center,red!70!black] at (8.1,1.25) {stop line on red\\= virtual leader};
+\node[font=\scriptsize] at (3.9,-2.45) {(a) gap to the nearest object ahead in the lane};
+% (b) speed rule
+\begin{scope}[xshift=10.2cm,yshift=-1.4cm]
+\draw[-{Stealth},thin] (0,0) -- (5,0) node[right,font=\scriptsize]{$g$};
+\draw[-{Stealth},thin] (0,0) -- (0,2.4) node[above,font=\scriptsize]{$v$};
+\draw[very thick,accent] (0,0) -- (0.6,0) -- (3.2,1.8) -- (4.8,1.8);
+\draw[densely dotted] (3.2,0) -- (3.2,1.8); \draw[densely dotted] (0,1.8) -- (3.2,1.8);
+\node[font=\scriptsize,below] at (0.6,0) {$s_0$};
+\node[font=\scriptsize,below] at (3.2,0) {$s_0+T_hv^{des}$};
+\node[font=\scriptsize,left] at (0,1.8) {$v^{des}$};
+\node[font=\scriptsize] at (2.4,-1.05) {(b) $v=\mathrm{clip}\big((g-s_0)/T_h,\,0,\,v^{des}\big)$};
+\end{scope}
+\end{tikzpicture}}
+\caption{Car-following rule of the traffic simulator. The leader can be another vehicle, the ego car or a red/yellow stop
+line; the speed grows linearly with the free gap and saturates at the desired speed.}
+\label{fig:idm}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[0.49\linewidth]{figures/sequence_seq000.jpg}\hfill
+\safeimg[0.49\linewidth]{figures/sequence_seq001.jpg}
+\caption{Two of the \StatSeqCount{} generated sequences (10\,fps). Boxes are labelled \emph{class \#track-id}; ids stay
+constant while vehicles move, queue and pass each other.}
+\label{fig:seq}
+\end{figure}
+
+\subsection{Manual arrangement}
+\label{sec:manual}
+Users can arrange scenes by hand in two ways.
+\textbf{(1) Scene files.} A short JSON spec builds the static street from a seed (optionally forcing the crosswalk
+position, signal state and time of day) and then places user objects with model, position, heading, colour and speed.
+Two-wheelers automatically receive a rider. Listing~\ref{lst:spec} shows an excerpt and Figure~\ref{fig:manual} the
+results: a Saigon-style rush hour at a red light, and a traffic-camera view of a school crossing at sunset.
+A complete random scene can also be dumped with \code{main.py random-scene} and edited object by object.
+\textbf{(2) Interactive editor.} In the viewer (\S\ref{sec:viewer}) the user clicks an object to select it, moves,
+rotates or deletes it, and adds new objects of a chosen class at the cursor. Both use the label buffers that the renderer
+already keeps on the GPU (Figure~\ref{fig:runtime}b). \emph{Picking} reads one pixel of the \code{R32UI} buffer under the
+cursor; the label table maps its id to the object uid. \emph{Adding} reads one pixel of the \code{R32F} depth buffer and
+places the object at $\mathbf c+d\,\mathbf r$, where $\mathbf r$ is the view ray through the pixel scaled to unit depth;
+if that point lies more than 0.5\,m above the ground (a facade, a car roof) the ray is intersected with the ground plane
+instead. Two-wheelers receive a rider, objects on the sidewalk are raised to its 0.15\,m kerb height. The scene can then be
+saved as JSON or exported directly as a labelled sample through the same exporter as the batch generator.
+
+\begin{lstlisting}[language=json,caption={Excerpt of \code{configs/scenes/rush_hour_red_light.json}.},label=lst:spec,captionpos=b]
+{ "street": {"seed": 21, "time_of_day": "morning", "crosswalk": -20.0, "light_state": "red", "random_traffic": false},
+  "camera": {"mode": "dashcam", "position": [2.2, 1.5, 1.0], "yaw": 1.5, "pitch": -4.0, "fov_y": 62.0},
+  "objects": [
+    {"model": "motorcycle_scooter", "position": [0.8, 0, -16.3], "yaw": 2},
+    {"model": "bicycle_bmx",        "position": [6.4, 0, -16.1], "yaw": 0},
+    {"model": "truck_daf",          "position": [-5.25, 0, -33.0], "yaw": 180, "speed": 8},
+    {"model": "person_walking",     "position": [-3.2, 0, -20.6], "yaw": -90, "speed": 1.3,
+     "attributes": {"role": "pedestrian", "crossing": true}}, ... ] }
+\end{lstlisting}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/manual_scenes.jpg}
+\caption{Hand-arranged scenes rendered from \code{configs/scenes/*.json} (left: RGB, right: labels).}
+\label{fig:manual}
+\end{figure}
+
+% =====================================================================================
+\section{Ground-truth generation}
+\label{sec:gt}
+
+\subsection{Taxonomy}
+The label set follows Cityscapes~\cite{cordts2016} conventions and colours (Table~\ref{tab:classes}). \emph{Thing}
+classes receive boxes, instance masks and track ids; \emph{stuff} classes appear only in the semantic mask. The
+\code{static} class (CARLA's colour~\cite{dosovitskiy2017}) holds street furniture that fits no Cityscapes class, here the
+statue and its plinth.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Classes. YOLO ids are 0-based, COCO category ids 1-based.}
+\label{tab:classes}
+\begin{tabular}{llcl@{\hspace{1.2cm}}ll}
+\toprule
+\multicolumn{4}{c}{\textbf{Things} (semantic id 7--14)} & \multicolumn{2}{c}{\textbf{Stuff}}\\
+\cmidrule(r){1-4}\cmidrule(l){5-6}
+\textbf{YOLO} & \textbf{COCO} & \textbf{class} & \textbf{attributes} & \textbf{id} & \textbf{class}\\
+\midrule
+0 & 1 & car & lane, parked & 0 & sky\\
+1 & 2 & bus & lane & 1 & road (incl.\ crosswalk)\\
+2 & 3 & truck & lane & 2 & sidewalk\\
+3 & 4 & motorcycle & has\_rider & 3 & building\\
+4 & 5 & bicycle & parked, has\_rider & 4 & vegetation\\
+5 & 6 & person & role (pedestrian / rider), crossing & 5 & terrain\\
+6 & 7 & traffic\_light & state (red / yellow / green) & 6 & pole\\
+7 & 8 & traffic\_sign & sign type & 15 & static (statue, plinth)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Boxes and masks}
+Read-back of the \code{R32UI} buffer yields the label-id image $I(u,v)$. Every frame keeps a table mapping
+label id $\rightarrow$ (semantic class, object uid, is-thing). For each thing instance $i$:
+\begin{itemize}
+\item the binary mask is $m_i = [I=\text{id}_i]$, and the \textbf{visible area} $|V_i|$ is its pixel count (one \code{bincount} for all ids);
+\item the \textbf{box} is the tight pixel extent of $m_i$, $[x_{min}, y_{min}, x_{max}-x_{min}+1, y_{max}-y_{min}+1]$
+  (COCO convention, also converted to normalised YOLO centre/size);
+\item \textbf{polygons} are the external contours of $m_i$ (\code{cv2.findContours}), simplified with
+  Douglas--Peucker (\code{approxPolyDP}, 0.7\,px), largest first. An object split by an occluder yields several polygons, all
+  kept in COCO, while YOLO-seg uses the largest. COCO uncompressed \textbf{RLE} (column-major run lengths) is
+  available as an alternative;
+\item the \textbf{semantic mask} is a look-up $S=\text{LUT}_{sem}[I]$, the \textbf{instance PNG} uses the Cityscapes encoding
+  $\text{class}\times1000+k$ for things and the class id for stuff.
+\end{itemize}
+Figure~\ref{fig:idflow} summarises this data flow; one read-back buffer and the label table produce every 2D annotation.
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[o/.style={draw=bkblue,fill=bklight,rounded corners=1.5pt,font=\footnotesize,align=left,text width=70mm,inner sep=2pt,minimum height=8mm}]
+\node[draw=accent,fill=accentlight,rounded corners=2pt,font=\footnotesize,align=center,text width=25mm,minimum height=46mm] (I) at (0,0)
+  {\textbf{\code{R32UI}}\\\textbf{label ids} $I(u,v)$\\[2mm]\scriptsize + label table\\ id $\rightarrow$ (class,\\ uid, is-thing)};
+\node[o] (v) at (6.2,1.9) {\textbf{visible area} $|V_i|$: one \code{np.bincount} over all ids};
+\node[o] (b) at (6.2,0.95) {\textbf{box}: tight extent of $m_i=[I=\mathrm{id}_i]$ $\rightarrow$ COCO $[x,y,w,h]$, YOLO normalised};
+\node[o] (p) at (6.2,0) {\textbf{polygons}: \code{cv2.findContours} + Douglas--Peucker (0.7\,px), or RLE};
+\node[o] (s) at (6.2,-0.95) {\textbf{semantic}: look-up $S=\mathrm{LUT}_{sem}[I]$ (ids 0--15, Cityscapes palette)};
+\node[o] (n) at (6.2,-1.9) {\textbf{instance PNG}: class$\times$1000$+k$ for things, class id for stuff};
+\foreach \x in {v,b,p,s,n} \draw[marr] (I.east) -- (\x.west);
+\node[draw=mteal,fill=mteallight,rounded corners=2pt,font=\footnotesize,align=left,text width=50mm,anchor=north west] (occ) at (10.6,2.35)
+  {\textbf{occlusion and truncation}\\[1mm]
+   $\text{occ}_i=1-|V_i|\,/\,|A_i|$\\[1.5mm]
+   $\text{trunc}_i=1-\dfrac{\mathrm{area}(B_i\cap\text{image})}{\mathrm{area}(B_i)}$\\[1mm]
+   \scriptsize $|A_i|$: occlusion query (Figure~\ref{fig:amodal});\\ $B_i$: projected 3D bounding box};
+\node[draw=gray!60,fill=gray!6,rounded corners=2pt,font=\footnotesize,align=left,text width=50mm,anchor=north west] (f) at ([yshift=-3mm]occ.south west)
+  {\textbf{annotated} iff $|V_i|\ge30$\,px, both box sides $\ge3$\,px and occ $\le0.95$; the others stay in the metadata
+   with their reasons};
+\draw[marr] (v.east) -- (v.east -| occ.west);
+\end{tikzpicture}}
+\caption{From the label buffer to the 2D annotations. All maps are computed from the same read-back buffer, so boxes, masks,
+polygons and semantic/instance images agree pixel for pixel.}
+\label{fig:idflow}
+\end{figure}
+
+\subsection{Depth and camera model}
+\label{sec:depth}
+\paragraph{Coordinate conventions.} The world frame is right-handed, in metres, $+Y$ up, with the ground at
+$y=0$; the street runs along $Z$. Models face $-Z$ with their origin at the centre of their footprint on the ground.
+The camera follows the OpenGL convention (looking down $-Z$). Its orientation is
+$R_{cw}=R_y(\text{yaw})\,R_x(\text{pitch})\,R_z(\text{roll})$. For computer-vision users every frame
+additionally stores the extrinsics in the OpenCV convention ($x$ right, $y$ down, $z$ forward).
+
+The \code{R32F} target stores the z-depth $d=-z_{view}$ in metres; sky pixels are 0. Because the image is rendered
+with a symmetric perspective of vertical FOV $\phi$, the equivalent pinhole intrinsics (OpenCV convention, pixel
+centres at integer coordinates) are
+\begin{equation}
+f_x=f_y=\frac{H}{2\tan(\phi/2)},\qquad c_x=\frac{W}{2}-\frac12,\qquad c_y=\frac{H}{2}-\frac12,
+\qquad
+\begin{bmatrix}R\,|\,\mathbf t\end{bmatrix}_{cv} = \text{diag}(1,-1,-1)\,V .
+\end{equation}
+A pixel $(u,v)$ with depth $d$ back-projects to $\mathbf X_{cam}=d\,\big((u-c_x)/f_x,\ (v-c_y)/f_y,\ 1\big)$ and
+$\mathbf X_{world}=R^\top(\mathbf X_{cam}-\mathbf t)$. Exporters use this to write coloured point clouds, and the
+validator uses it to check the geometry (\S\ref{sec:results}). Figure~\ref{fig:backproject} applies it to a whole frame.
+
+Depth is stored in three forms: float32 metres (\code{.npz}), a 16-bit PNG with value $d\times256$ (KITTI convention,
+3.9\,mm resolution up to 256\,m), and a log-scaled visualisation.
+
+\begin{figure}[tbp]
+\centering
+\safeimg[0.95\linewidth]{figures/backproject.jpg}
+\caption{The depth map of a generated frame back-projected with the exported $K$ and extrinsics, seen from a new viewpoint
+(red: the camera frustum). Facades stay planar, the road stays flat and the cars keep their shape and size: depth,
+intrinsics and extrinsics are consistent.}
+\label{fig:backproject}
+\end{figure}
+
+\subsection{Occlusion, truncation and filtering}
+With the amodal area $|A_i|$ from the occlusion queries and the projected 3D bounding box $B_i$ of the object:
+\begin{equation}
+\text{occlusion}_i = 1-\frac{|V_i|}{|A_i|},\qquad
+\text{truncation}_i = 1-\frac{\text{area}(B_i\cap \text{image})}{\text{area}(B_i)} .
+\end{equation}
+An instance is \emph{annotated} (written to COCO/YOLO) when $|V_i|\ge30$ pixels, both box sides are $\ge3$ pixels
+and occlusion $\le0.95$. All other instances still appear in the metadata with \code{annotated: false}
+and the reasons, so users can apply their own thresholds.
+
+% =====================================================================================
+\section{Dataset export}
+\label{sec:export}
+\subsection{Export formats}
+\label{sec:formats}
+Listings~\ref{lst:yolo}--\ref{lst:meta} are verbatim excerpts of the generated dataset.
+
+\safelst[label=lst:yolo,captionpos=b]{YOLO detection (\code{labels/*.txt}): \emph{class cx cy w h}, normalised.}{figures/data/snippet_yolo.txt}
+\safelst[label=lst:yoloseg,captionpos=b]{YOLO segmentation (\code{labels_seg/*.txt}): \emph{class} followed by polygon vertices.}{figures/data/snippet_yoloseg.txt}
+\safelst[captionpos=b]{MOTChallenge tracks (\code{tracking/seq000/gt/gt.txt}): frame, id, left, top, w, h, conf, class, visibility.}{figures/data/snippet_mot.txt}
+\safelst[captionpos=b]{Generated captions for one image (\code{captions.jsonl}).}{figures/data/snippet_captions.txt}
+\safelst[language=json,label=lst:coco,captionpos=b]{COCO annotation (\code{annotations/instances_*.json}); polygon truncated. Besides the standard fields, \code{track_id}, \code{occlusion}, \code{truncation}, \code{distance_m} and \code{attributes} are added.}{figures/data/snippet_coco.json}
+\safelst[language=json,label=lst:meta,captionpos=b]{Per-frame metadata (\code{metadata/*.json}), shortened. Each frame lists every object; the camera block also contains the OpenGL view/projection matrices.}{figures/data/snippet_meta.json}
+
+\paragraph{Captions.} Since the generator knows every object, captions are exact. Templates combine the camera
+rig, time of day, weather, per-class counts (``four cars, two motorbikes''), pedestrians and helmeted riders,
+the state of the nearest traffic light and the class/distance/side of the closest vehicle. Three captions are written
+per image, as COCO-captions JSON per split and as \code{captions.jsonl}.
+
+\subsection{Folder structure and usability}
+Every dataset is written to one self-contained folder (Listing~\ref{lst:folders}).
+
+\begin{lstlisting}[label=lst:folders,caption={Output folder structure. All modalities of a frame share one file stem: \code{000042} for static scenes, \code{seq001_00017} for frame 17 of sequence 1.},captionpos=b]
+output/urban_street_static/
+|-- images/          000000.png ...                RGB
+|-- labels/          000000.txt                    YOLO detection
+|-- labels_seg/      000000.txt                    YOLO segmentation
+|-- annotations/     instances_train.json  instances_val.json  captions_train.json  captions_val.json
+|-- depth/           000000.npz                    float32 metres (np.load(f)['depth']), 0 = sky
+|-- depth_png16/     000000.png                    uint16, metres = value / 256
+|-- depth_vis/       000000.png                    visualisation
+|-- semantic/        000000.png  (uint8 ids)       semantic_color/  (Cityscapes palette)
+|-- instance/        000000.png  (uint16)          instance_color/
+|-- vis/             000000.png                    boxes + masks overlay
+|-- metadata/        000000.json                   camera, lighting, objects
+|-- scenes/          000000.json                   re-renderable scene description
+|-- pointclouds/     000000.ply                    every N frames (optional)
+|-- tracking/seqXXX/gt/gt.txt, seqinfo.ini         sequence mode only
+|-- objects.csv  frames.csv  classes.json  captions.jsonl  dataset_info.json  README.md
+`-- data.yaml  train.txt  val.txt                  Ultralytics YOLO config + splits
+\end{lstlisting}
+
+\begin{itemize}
+\item \textbf{Splits:} static images are split randomly (80/20 by default); sequences are split per sequence to avoid
+  near-duplicate frames in both splits.
+\item \textbf{Ready to train:} \code{data.yaml} + \code{train.txt}/\code{val.txt} work directly with
+  Ultralytics YOLO (pass \code{data.yaml} as the \code{data} argument). The COCO files work with
+  \code{pycocotools}, Detectron2 or MMDetection, and \code{gt.txt} follows the MOTChallenge text format (its class
+  column holds the COCO category id, so classes must be remapped before running the official MOT evaluation).
+\item \textbf{Flat tables:} \code{objects.csv} (one row per object per frame, including non-annotated ones) and
+  \code{frames.csv} (camera and lighting per frame) allow quick analysis in a spreadsheet or pandas.
+\item \textbf{Reproducibility:} \code{dataset_info.json} stores the full configuration, the GPU/driver, counts and
+  timing. Every frame's \code{scenes/*.json} can be re-rendered with \code{main.py render-scene}.
+\end{itemize}
+
+% =====================================================================================
+\section{Results and validation}
+\label{sec:results}
+
+\subsection{Generated datasets}
+Three datasets were generated for this report with the shipped configurations:
+\begin{itemize}
+\item \code{urban_street_static}: \StatImages{} independent scenes, \StatAnnotations{} annotated instances
+  (\StatInstances{} including non-annotated ones), \StatObjPerImg{} annotated objects per image on average (max
+  \StatObjPerImgMax), \StatSeconds\,s in total;
+\item \code{urban_street_sequences}: \StatSeqCount{} clips $\times$ 40 frames at 10\,fps = \StatSeqImages{} frames,
+  \StatSeqAnn{} annotated instances with tracks;
+\item \code{manual_scenes}: the two hand-arranged scenes of Figure~\ref{fig:manual} (\ValManualAnns{} instances).
+\end{itemize}
+
+\subsection{Automatic validation}
+\code{python main.py validate <dataset>} re-reads the image, YOLO, YOLO-seg, depth, semantic, instance, metadata and
+COCO files of every frame and checks:
+(1) every image has YOLO, YOLO-seg, depth, semantic, instance and metadata files;
+(2) all dense maps have exactly the RGB resolution;
+(3) YOLO lines have a valid class id and values in $[0,1]$;
+(4) every COCO box is inside the image and equals the tight box of the corresponding instance-PNG mask, the COCO area equals
+the mask's pixel count, and the YOLO box equals the COCO box;
+(5) depth is finite, non-negative, zero exactly on sky pixels, and the 16-bit PNG agrees with the float map to 1/256\,m;
+(6) \emph{geometry}: road pixels within 80\,m are back-projected with $K$ and the stored extrinsics, and 99\,\% of them
+must lie within 3\,cm of the plane $y=0$ (an error is recorded otherwise);
+(7) every COCO box lies inside the projection of its object's 3D bounding box.
+Check~(6) ties together the depth buffer, the intrinsics derived from the FOV, the OpenCV extrinsics and the image
+flip during read-back. A wrong sign, a half-pixel offset or a non-linear depth would show up as centimetres
+to metres of error.
+
+\begin{table}[H]
+\centering\small
+\caption{Validator results on the generated datasets (road-plane error in millimetres).}
+\label{tab:validation}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Images} & \textbf{Annotations} & \textbf{Errors} & \textbf{Mean} & \textbf{P95} & \textbf{Max}\\
+\midrule
+static (float depth) & \ValStaticImages & \ValStaticAnns & \textcolor{ok}{\textbf{\ValStaticErrors}} & \ValStaticMean & \ValStaticPnf & \ValStaticMax\\
+sequences (16-bit depth) & \ValSeqImages & \ValSeqAnns & \textcolor{ok}{\textbf{\ValSeqErrors}} & \ValSeqMean & \ValSeqPnf & \ValSeqMax\\
+manual scenes & \ValManualImages & \ValManualAnns & \textcolor{ok}{\textbf{\ValManualErrors}} & \ValManualMean & \ValManualPnf & \ValManualMax\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All checks pass (Table~\ref{tab:validation}). With float depth the road-plane error is a fraction of a millimetre
+(Figure~\ref{fig:residual}). With the 16-bit PNG it stays below 1\,mm (mean \ValSeqMean\,mm), consistent with its
+3.9\,mm quantisation. The maximum of about 16\,mm is not an error: it comes from the crosswalk paint, which is modelled
+1.6\,cm above the asphalt.
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/residual.jpg}
+\caption{Check~6 on one frame: $|y|$ of every road pixel within 80\,m after back-projection onto the world frame. With
+float depth the plane is recovered to hundredths of a millimetre; the 16-bit PNG shows the rings of its 3.9\,mm
+quantisation (below about 1\,mm on the plane). The far red pixels are the crosswalk paint, 1.6\,cm above the asphalt.}
+\label{fig:residual}
+\end{figure}
+
+\subsection{Dataset statistics}
+Figure~\ref{fig:stats} summarises the static dataset. Motorbikes are placed about as often as cars (moving traffic
+favours them, in groups of up to three, while parking lanes hold only cars), but being small they are often hidden
+completely behind cars, buses and trucks or cover fewer than 30 pixels. Fewer of them are therefore annotated:
+\ClsCar{} cars, \ClsMotorcycle{} motorbikes and \ClsPerson{} people (pedestrians and riders). The mean occlusion is \StatOccMean\%, and \StatOccHalf{}
+instances are more than half hidden, which gives detectors realistic hard cases. The median object distance is
+\StatDistMedian\,m.
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{figures/data/class_counts.dat}{%
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.52\linewidth, height=5.2cm, bar width=8pt, ymin=0,
+  symbolic x coords={car,motorcycle,person,bus,truck,bicycle,traffic-light,traffic-sign}, xtick=data,
+  x tick label style={rotate=35,anchor=east,font=\scriptsize}, yticklabel style={font=\scriptsize},
+  ylabel={annotated instances}, ylabel style={font=\small}, nodes near coords, nodes near coords style={font=\tiny},
+  enlarge x limits=0.08, enlarge y limits={upper,value=0.15}, title={\small (a) instances per class}]
+\addplot[fill=bkblue!65, draw=bkblue] table[x=class,y=count] {figures/data/class_counts.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.5\linewidth, height=5.2cm, bar width=7pt, ymin=0,
+  xlabel={occlusion ratio}, xlabel style={font=\small}, ylabel={instances}, ylabel style={font=\small},
+  ticklabel style={font=\scriptsize}, title={\small (b) occlusion}, xtick={0,0.2,0.4,0.6,0.8,1.0}]
+\addplot[fill=orange!70, draw=orange!80!black] table[x=bin,y=count] {figures/data/occlusion_hist.dat};
+\end{axis}
+\end{tikzpicture}\\[2mm]
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.52\linewidth, height=5.0cm, bar width=8pt, ymin=0,
+  xlabel={distance to camera (m)}, xlabel style={font=\small}, ylabel={instances}, ylabel style={font=\small},
+  ticklabel style={font=\scriptsize}, title={\small (c) object distance}]
+\addplot[fill=green!50!black!60, draw=green!40!black] table[x=bin,y=count] {figures/data/distance_hist.dat};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[ybar, width=0.5\linewidth, height=5.0cm, bar width=9pt, ymin=0,
+  symbolic x coords={morning,noon,afternoon,sunset,overcast,night}, xtick=data,
+  x tick label style={rotate=30,anchor=east,font=\scriptsize}, yticklabel style={font=\scriptsize},
+  ylabel={images}, ylabel style={font=\small}, nodes near coords, nodes near coords style={font=\tiny},
+  enlarge y limits={upper,value=0.18}, title={\small (d) lighting conditions}]
+\addplot[fill=violet!55, draw=violet!80!black] table[x=tod,y=count] {figures/data/time_of_day.dat};
+\end{axis}
+\end{tikzpicture}}{%
+\fbox{\parbox[c][3.2cm][c]{0.95\linewidth}{\centering\scriptsize\ttfamily Dataset statistics plots will appear here once \detokenize{figures/data/*.dat} are uploaded.}}}
+\caption{Statistics of \code{urban_street_static} (\StatImages{} images, \StatAnnotations{} annotated instances).}
+\label{fig:stats}
+\end{figure}
+
+\subsection{Performance}
+All timings were measured on an NVIDIA RTX~3060 at $1280\times720$. A frame contains \StatObjsLo--\StatObjsHi{} objects
+(10th--90th percentile), i.e.\ \StatTrisLo--\StatTrisHi{} million triangles before frustum culling.
+\begin{itemize}
+\item \textbf{Batch generator.} Rendering the five passes and reading the buffers back takes \StatRenderMs\,ms per frame
+  (median). A complete iteration, including PNG/NPZ compression and all label files, takes \StatSecPerImg\,s, so the
+  \StatImages{} static images took \StatSeconds\,s in total.
+\item \textbf{Rendering alone.} When frames are rendered back to back, one frame takes about 40\,ms. The generator measures
+  more because the GPU clocks down while the CPU is compressing the previous frame's files.
+\item \textbf{Interactive viewer.} The buffers stay on the GPU, and the viewer runs at about 20--30\,fps with the full scene
+  (the frame rate is shown in its HUD, Figure~\ref{fig:viewer}).
+\end{itemize}
+Draw lists are rebuilt every frame from cached per-model data (bounds, sub-mesh ranges), so the Python overhead is
+small compared with the GPU work.
+
+\subsection{Rendered scenes}
+Figures~\ref{fig:panels} and~\ref{fig:gallery} show rendered scenes with their labels for every camera rig and for
+day and night. Further examples are in Figures~\ref{fig:modalities}, \ref{fig:tod}, \ref{fig:rigs}, \ref{fig:seq}
+and~\ref{fig:manual}.
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{figures/panel_dashcam.jpg}{\includegraphics[width=\linewidth]{figures/panel_dashcam.jpg}\\[1mm]}{}
+\IfFileExists{figures/panel_dashcam_night.jpg}{\includegraphics[width=\linewidth]{figures/panel_dashcam_night.jpg}\\[1mm]}{}
+\IfFileExists{figures/panel_cctv.jpg}{\includegraphics[width=\linewidth]{figures/panel_cctv.jpg}\\[1mm]}{}
+\IfFileExists{figures/panel_cctv_night.jpg}{\includegraphics[width=\linewidth]{figures/panel_cctv_night.jpg}\\[1mm]}{}
+\IfFileExists{figures/panel_drone.jpg}{\includegraphics[width=\linewidth]{figures/panel_drone.jpg}\\[1mm]}{}
+\IfFileExists{figures/panel_drone_night.jpg}{\includegraphics[width=\linewidth]{figures/panel_drone_night.jpg}}{}
+\IfFileExists{figures/panel_dashcam.jpg}{}{\fbox{\parbox[c][3cm][c]{0.95\linewidth}{\centering\scriptsize\ttfamily Render panels (\detokenize{figures/panel_*.jpg}) will appear here once uploaded.}}}
+\caption{Generated RGB images with depth, semantic segmentation and boxes + instance masks, in the layout of
+Figure~1 of the assignment. Rows: dashcam, CCTV and drone, each by day and at night.}
+\label{fig:panels}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\safeimg[\linewidth]{figures/dataset_gallery.jpg}
+\caption{24 images of \code{urban_street_static}, illustrating the variation in camera rig, lighting,
+traffic density, facades and weather.}
+\label{fig:gallery}
+\end{figure}
+
+% =====================================================================================
+\section{User guide}
+\label{sec:guide}
+
+\subsection{Installation}
+Requirements: Python $\ge$3.10 and a GPU/driver with OpenGL~3.3.
+\begin{lstlisting}
+git clone <repository-url> urbansynth  &&  cd urbansynth    # or unpack the submitted archive
+conda create -n cg python=3.12 -y && conda activate cg       # or python -m venv .venv
+pip install -r requirements.txt                               # glfw PyOpenGL numpy opencv-python Pillow
+\end{lstlisting}
+On Linux under Wayland the package asks GLFW for its X11 platform (XWayland) and PyOpenGL for GLX, also when a
+system \code{libglfw}~3.4 would otherwise pick Wayland/EGL. On a headless server the generator runs under
+\code{xvfb-run}. The photo textures are fetched once with \code{python tools/import_textures.py}; all models ship in
+\code{assets/models}.
+
+\subsection{Commands}
+\begin{table}[H]
+\centering\small
+\caption{Command-line usage (wrapped lines are indented).}
+\label{tab:commands}
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright\arraybackslash\hangindent=1.5em\hangafter=1}p{7.6cm}X}
+\toprule
+\textrm{\textbf{Command}} & \textbf{Effect}\\
+\midrule
+python main.py viewer [-{}-seed N] [-{}-scene F] & Interactive viewer / editor\\
+python main.py generate -{}-config configs/default.json -{}-validate & 100 static scenes (+ validation)\\
+python main.py generate -{}-config configs/sequence.json & 4 clips $\times$ 40 frames with tracks\\
+python main.py generate -{}-num 20 -{}-out output/quick -{}-width 960 -{}-height 540 & Quick run with overrides\\
+python main.py render-scene configs/scenes/*.json & Render hand-arranged scenes\\
+python main.py random-scene -{}-seed 3 -{}-save s.json & Dump a random scene for editing\\
+python main.py validate output/urban\_street\_static & Validate a dataset\\
+python main.py panels output/urban\_street\_static & Figure panels (RGB | depth | seg | boxes)\\
+python main.py build-assets & Re-author the procedural OBJ/PLY/PNG assets\\
+python tools/import\_textures.py & Fetch and prepare the CC0 photo textures\\
+python tools/fbx2obj.py IN.fbx OUT.obj & Convert an FBX download to OBJ + MTL\\
+python tools/inspect\_model.py F -{}-false-color & Inspect a download before adding it\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Interactive viewer}
+\label{sec:viewer}
+The viewer opens a random street (or a scene file) and renders it with the same renderer as the generator. A HUD
+shows the status and the key bindings (Table~\ref{tab:keys}). Figures~\ref{fig:viewer} and~\ref{fig:viewer2} were captured
+from the running application.
+
+\begin{table}[H]
+\centering\small
+\caption{Viewer controls.}
+\label{tab:keys}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X@{\hspace{6mm}}l>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Key} & \textbf{Action} & \textbf{Key} & \textbf{Action}\\
+\midrule
+1--5 & RGB / depth / semantic / instance / labels & Left click & select object (GPU picking)\\
+W A S D, Q E & fly camera, down / up (Shift: fast) & Arrows & move selected object\\
+Right drag & look around & {[} \ {]} & rotate selected object\\
+Wheel & field of view & Delete & remove selected object\\
+R & new random scene & B & choose class to add\\
+T & cycle time of day & N / middle click & add object at cursor\\
+C & cycle camera rig & Space & play / pause traffic\\
+G & toggle heavy fog & P & save labelled sample\\
+H & toggle help & K / Ctrl+S & save scene JSON\\
+Esc & quit & F12 & screenshot\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_rgb.jpg}\caption{RGB view with HUD}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_labels.jpg}\caption{Labels view (key 5)}\end{subfigure}\\[1mm]
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_select.jpg}\caption{Click: the car is selected (highlighted)}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_edit.jpg}\caption{Car moved and rotated, motorbike added at cursor}\end{subfigure}
+\caption{Interactive editing in the viewer.}
+\label{fig:viewer}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_saved.jpg}\caption{Key P: edited frame saved as a labelled sample}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\safeimg[\linewidth]{figures/viewer_labels_edit.jpg}\caption{Labels of the edited scene}\end{subfigure}\\[1mm]
+\begin{subfigure}{0.32\linewidth}\safeimg[\linewidth]{figures/viewer_depth.jpg}\caption{Depth view}\end{subfigure}\hfill
+\begin{subfigure}{0.32\linewidth}\safeimg[\linewidth]{figures/viewer_sem.jpg}\caption{Semantic view}\end{subfigure}\hfill
+\begin{subfigure}{0.32\linewidth}\safeimg[\linewidth]{figures/viewer_inst.jpg}\caption{Instance view}\end{subfigure}
+\caption{Saving a sample from the viewer and the GPU-side label visualisations (display shader).}
+\label{fig:viewer2}
+\end{figure}
+
+\subsection{Configuration}
+\code{configs/default.json} overrides the defaults of \code{urbansynth/config.py} by deep merge: output
+folder, seed, number of images, image size, MSAA, shadow-map size, split ratio, camera-rig weights and ranges, time-of-day
+weights, fog probability, exposure and noise ranges, street layout probabilities, class weights, traffic density, pedestrian
+counts, label filters (\code{min_visible_pixels}, \code{min_box_size}, \code{max_occlusion}, polygon tolerance,
+\code{polygon} or \code{rle}) and export switches (each modality, point-cloud interval). \code{configs/sequence.json}
+switches to sequence mode with 4 clips $\times$ 40 frames at 10\,fps.
+
+\subsection{Adding downloaded models}
+\label{sec:addmodels}
+{\sloppy A new model follows the workflow of \S\ref{sec:import}: copy its files into a new folder under
+\code{assets/models/downloaded/} (convert FBX first with \code{tools/fbx2obj.py}), inspect them with
+\code{tools/inspect_model.py FILE --false-color}, try options with \texttt{-{}-options '\{...\}'}, and add a manifest entry with
+the class and the needed options (Listing~\ref{lst:manifest}). Every model of a vehicle, traffic-sign or person class, or with a
+building, tree or statue role, is then sampled by the generator (traffic lights, street lamps, the plinth and the rider
+are fixed models), and its boxes, masks and depth are produced like those of the other assets.\par}
+
+% =====================================================================================
+\section{Discussion}
+
+\paragraph{Strengths.} Labels are exact by construction: the RGB and label passes share the transformations and
+draw lists, so no annotation noise and no mis-registration are possible, and the validator confirms it on every
+file. Real downloaded models and photographic textures narrow the gap to real images, and the import layer handles
+the defects that real downloads have without editing them: every fix is declared, reviewable and reproducible. The
+generator covers the hard cases of urban perception: dense two-wheeler traffic, riders, heavy occlusion, night, fog
+and unusual viewpoints. Every frame is reproducible from its seed or scene file.
+
+\paragraph{Limitations.} (i) Blinn--Phong shading without normal or roughness maps, opaque glass and leaf cards
+without alpha leave a visible \emph{domain gap} to real photographs; such data is used for pre-training or mixed with
+real data, and domain randomisation~\cite{tremblay2018} is the mitigation implemented here. (ii) The library is small:
+three cars, one truck, one bus and two scanned people, and the scans keep one pose, so walkers slide in sequences;
+riders are procedural. (iii) The Free3D models are free for non-commercial use only and the Renderpeople files may not be
+redistributed on their own, which matters if the repository is made public. (iv) The road network is a single straight
+street (no intersections or curves); there is no rain, wet-road reflection or motion blur; point lights cast no
+shadows; the traffic model has no lane changes.
+
+\paragraph{Future work.} Intersections and curved roads, rain and reflections, PBR shading with the normal and
+roughness maps that the texture packs already contain, more downloaded vehicles (in particular motorbikes) and posed
+people, alpha-tested foliage, simulated LiDAR from the depth buffer, and an experiment that trains a YOLO detector on the
+synthetic data and evaluates it on a real Vietnamese traffic dataset.
+
+\section{Conclusion}
+UrbanSynth meets every requirement of Assignment~2 and implements all optional extensions. It loads multi-category scenes
+from OBJ/PLY files, \LibDownloaded{} of whose models come from Free3D, Renderpeople and the Stanford repository through a
+robust, declarative import pipeline (including our own FBX converter), and renders them with a custom OpenGL~3.3/GLSL
+pipeline (shadow mapping, MSAA, fog, tone mapping, photographic textures, night lighting). Scenes are arranged randomly or by hand, and every frame is exported with pixel-aligned COCO/YOLO
+boxes, instance and semantic masks, metric depth, metadata and captions (plus point clouds every $N$-th frame and,
+in sequence mode, MOTChallenge tracks) in a documented folder structure. The urban street topic fits the specification and is directly useful for vehicle detection and
+autonomous-driving perception, especially for the motorbike-heavy traffic of Vietnamese cities.
+
+% =====================================================================================
+\appendix
+\section{Source code and reproduction}
+\label{app:repo}
+\ifx\repourlx\empty
+\sloppy
+The complete source code, the configuration files, the asset library (\code{assets/models}, \code{assets/textures}, with
+their licences) and this report (\code{report/report.tex}, \code{report/report.pdf}) are in the submitted package.
+\else
+\begin{center}
+\fbox{\parbox{0.9\linewidth}{\centering\vspace{2pt}\textbf{GitHub:} \url{\repourl}\vspace{2pt}}}
+\end{center}
+The repository contains the full source code, \code{README.md} with setup instructions, \code{requirements.txt}, the
+configuration files, the asset library (\code{assets/models}, \code{assets/textures}, with their licences) and this report.
+\fi
+Every dataset, number and generated figure of this report is reproduced by the commands below; the viewer screenshots
+(Figures~\ref{fig:viewer} and~\ref{fig:viewer2}) come from a scripted session of the running viewer
+(\code{main.py viewer --seed 7 --script "..."}, which ignores mouse and keyboard while it runs).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+python tools/import_textures.py                       # CC0 photo textures (ambientCG)
+python tools/fbx2obj.py <archive>.fbx <name>_from_fbx.obj   # the two FBX downloads (paths in the manifest)
+python main.py build-assets                           # procedural models, road texture, manifest
+python main.py generate --config configs/default.json  --validate
+python main.py generate --config configs/sequence.json --validate
+python main.py render-scene configs/scenes/*.json --out output/manual_scenes
+python tools/make_report_figures.py                   # figures + figures/data/*.tex
+python tools/make_slide_figures.py                    # mechanism figures (report + slides)
+cd report && tectonic report.tex                      # or pdflatex (twice)
+\end{lstlisting}
+\end{minipage}
+
+% =====================================================================================
+\section{Implementation details}
+\label{app:impl}
+This appendix collects implementation details that support the main text but are not needed to follow it.
+
+\subsection{Data model}
+\label{sec:datamodel}
+The scene is plain Python data (Figure~\ref{fig:datamodel}, left), which is why it can be generated, saved as JSON, edited
+and re-rendered independently of OpenGL. Assets are loaded lazily from the manifest (middle): a \code{ModelInfo} reads,
+selects, normalises and repairs its mesh on first use, and the mesh is uploaded once into a VAO. For every frame the
+renderer derives a draw list and a \emph{label table} (right): object and part label ids are assigned in draw order, so
+the same id identifies a pixel in the \code{R32UI} buffer, a row of the label table, and a record of the exported
+instances. The instance record is the single source of every exported annotation (COCO, YOLO, MOT, metadata, CSV).
+
+\begin{figure}[tbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=5mm, lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+% ---- column 1: the scene (pure Python, JSON)
+\node[mcls=mteal, text width=52mm, anchor=north west] (scene) at (0,0) {\textbf{Scene} \hfill\textit{scene.py}\nodepart{two}
+  \texttt{name, seed, frame, time}\\ \texttt{objects}: list of \code{SceneObject}\\ \texttt{camera, environment}\\
+  \texttt{layout}: lanes, crosswalk, stop lines\\ \texttt{save() / load()}: JSON};
+\node[mcls=mteal, text width=52mm, below=of scene] (obj) {\textbf{SceneObject}\nodepart{two}
+  \texttt{uid}: persistent, used as track id\\ \texttt{model}: manifest key\\ \texttt{position, yaw, scale}\\
+  \texttt{tints, textures, state}\\ \texttt{velocity, attributes}\\ \texttt{parent, parent\_offset} (rider)};
+\node[mcls=mteal, text width=52mm, below=of obj] (cam) {\textbf{Camera}\nodepart{two}
+  \texttt{position, yaw, pitch, roll, fov\_y}\\ \texttt{near, far, width, height, mode}\\
+  \texttt{view\_matrix(), projection\_matrix()}\\ \texttt{intrinsics()}, \texttt{extrinsics\_cv()}};
+\node[mcls=mteal, text width=52mm, below=of cam] (env) {\textbf{Environment}\nodepart{two}
+  \texttt{time\_of\_day}, sun elevation, azimuth\\ sun, sky, ambient colours, intensities\\
+  \texttt{fog\_density, cloud\_cover, exposure}\\ \texttt{street\_lights\_on, headlight\_boost}\\ \texttt{shadows, noise\_std}};
+% ---- column 2: assets (loaded once)
+\node[mcls=orange, text width=52mm, anchor=north west] (mi) at (66mm,-24mm) {\textbf{ModelInfo} \hfill\textit{assets.py}\nodepart{two}
+  \texttt{key, path, cls, options}\\ \texttt{mesh}: loaded on first use\\ \texttt{bounds, radius\_below(h)}};
+\node[mcls=orange, text width=52mm, below=of mi] (mesh) {\textbf{MeshData} \hfill\textit{loaders.py}\nodepart{two}
+  \texttt{positions, normals, uvs, colors}\\ \texttt{indices} (uint32)\\ \texttt{submeshes}: material, start, count\\
+  \texttt{stats}: what the loader met};
+\node[mcls=orange, text width=52mm, below=of mesh] (mat) {\textbf{Material}\nodepart{two}
+  \texttt{kd, ks, ke, ns, opacity, map\_kd}\\ \texttt{role}: headlight, glass, \dots\\ \texttt{uv\_mode}: mesh, world or box\\
+  \texttt{facade, facade\_mode, facade\_cells}};
+\node[mcls=orange, text width=52mm, below=of mat] (gpu) {\textbf{GpuMesh} \hfill\textit{gpu.py}\nodepart{two}
+  VAO, interleaved VBO (11 floats), EBO\\ uploaded once per model};
+% ---- column 3: derived for every frame
+\node[mcls=red, text width=52mm, anchor=north west] (di) at (132mm,0) {\textbf{DrawItem} (per object) \hfill\textit{renderer.py}\nodepart{two}
+  \texttt{obj, gpu}, model matrix $M$, normal matrix $N$\\ \texttt{parts}: list of \code{DrawPart}\\
+  \texttt{label\_id, is\_thing}\\ \texttt{center, radius} (frustum culling)};
+\node[mcls=red, text width=52mm, below=of di] (dp) {\textbf{DrawPart} (per sub-mesh)\nodepart{two}
+  \texttt{start, count}: index range\\ \texttt{kd, ks, ke, ns, reflectivity, texture}\\ \texttt{uv\_mode}, facade parameters\\
+  \texttt{label\_id, is\_thing\_part}};
+\node[mcls=red, text width=52mm, below=of dp] (li) {\textbf{LabelInfo} (label table)\nodepart{two}
+  \texttt{label\_id, semantic\_id, class\_name}\\ \texttt{uid, is\_thing, model}};
+\node[mcls=red, text width=52mm, below=of li] (fr) {\textbf{FrameResult}\nodepart{two}
+  \texttt{rgb} $(H,W,3)$ uint8, \texttt{ids} $(H,W)$ uint32\\ \texttt{depth} $(H,W)$ float32 (metres)\\
+  \texttt{labels}: id $\rightarrow$ \code{LabelInfo}\\ \texttt{amodal}: id $\rightarrow$ pixels};
+\node[mcls=violet, text width=52mm, below=of fr] (ins) {\textbf{instance record} \hfill\textit{labels.py}\nodepart{two}
+  \texttt{uid = track\_id, class}, COCO / YOLO ids\\ \texttt{bbox\_xywh, polygons}\\ visible / amodal pixels, occlusion\\
+  projected 3D box, truncation, 3D pose\\ \texttt{annotated, ignore\_reasons}};
+\node[draw=violet!70!black, fill=violet!6, rounded corners=1.5pt, font=\scriptsize, align=center, text width=52mm, below=of ins] (out)
+  {COCO \textbullet\ YOLO \textbullet\ MOT \textbullet\ metadata JSON \textbullet\ CSV};
+% ---- relations
+\draw[marr] (scene) -- node[lab, right]{objects} (obj);
+\draw[marr] (scene.west) -- ++(-4mm,0) |- (cam.west);
+\draw[marr] (scene.west) -- ++(-4mm,0) |- (env.west);
+\draw[marr] (obj.east) -- node[lab, above, pos=0.45]{model key} (mi.west);
+\draw[marr] (mi) -- node[lab, right]{load} (mesh);
+\draw[marr] (mesh) -- node[lab, right]{sub-meshes} (mat);
+\draw[marr] (mat) -- node[lab, right]{upload} (gpu);
+\draw[marr, very thick, draw=red!60!black] ([yshift=-4mm]scene.north east) -- node[lab, above]{\code{Renderer.prepare}, every frame} ([yshift=-4mm]di.north west);
+\draw[marr, dashed] (mat.east) -- (dp.west);
+\draw[marr] (di) -- node[lab, right]{parts} (dp);
+\draw[marr] (dp) -- node[lab, right]{label ids} (li);
+\draw[marr, very thick, draw=red!60!black] (li) -- node[lab, right]{5 passes + read-back} (fr);
+\draw[marr, very thick, draw=violet] (fr) -- node[lab, right]{\code{extract_instances}} (ins);
+\draw[marr] (ins) -- node[lab, right]{exporters} (out);
+\end{tikzpicture}}
+\caption{Data model. Left: the scene, pure Python and serialisable to JSON. Middle: assets, loaded lazily from the
+manifest and uploaded once. Right: what the renderer and the label extraction derive for every frame (dashed: a draw part
+takes its material and applies the object's tints). The label id of a draw part is the value written into the
+\code{R32UI} buffer, so it links pixels, the label table and the exported instance records.}
+\label{fig:datamodel}
+\end{figure}
+
+\subsection{Loaders}
+\label{sec:loaders}
+The two loaders (\code{loaders.py}) return GPU-ready arrays: positions, normals, UVs and colours of the unique
+vertices, a 32-bit index buffer, and \emph{sub-meshes}, i.e.\ index ranges that share a material and are drawn with
+their own material and, if required, their own label id.
+
+\paragraph{OBJ.} A Python loop over a 1.47\,M-triangle file would take minutes, so the parser makes one cheap pass
+over the lines and leaves the arithmetic to numpy (Figure~\ref{fig:objloader}). The pass only sorts each line by its first bytes: \code{v},
+\code{vt} and \code{vn} lines are collected as raw byte strings and converted in bulk with a single
+\code{np.array(b" ".join(lines).split(), float)}, which also accepts \code{v x y z [w]}, \code{v x y z r g b}
+(vertex colours) and two- or three-component \code{vt}. Face lines are grouped by their index form (\code{v},
+\code{v/vt}, \code{v//vn}, \code{v/vt/vn}); for each face the pass stores its corner count, its current material and
+object (\code{usemtl}, \code{o}, \code{g}) and the number of \code{v}, \code{vt} and \code{vn} records read so far, which resolves
+\emph{negative} indices: $i<0 \mapsto \text{count}_f + i$, $i>0 \mapsto i-1$, $0$ (absent) $\mapsto -1$. Lines
+(\code{l}), points, smoothing groups and faces with fewer than three corners are skipped and counted; triangles
+with an out-of-range position index are dropped, and out-of-range UV or normal indices are treated as absent.
+\begin{itemize}
+\item \textbf{Triangulation.} Triangles and quads are split in one vectorised step; a quad is split along the
+  diagonal 1--3 instead of 0--2 when one of the two fan triangles would be wound against the quad's normal, i.e.\ when
+  it is concave at corner 1 or 3. A polygon with $k>4$ corners is projected onto its plane, whose normal is the Newell
+  normal $\mathbf n=\sum_i \mathbf p_i\times\mathbf p_{i+1}$ (robust for non-planar and concave polygons), and
+  triangulated by ear clipping~\cite{meisters1975,eberly2002}. Collinear vertices, zero-width spikes and duplicated
+  positions (common in game exports) are removed as zero-area ears, and the result is accepted only if its area equals
+  the polygon's; otherwise only the fan triangles wound like the polygon are kept.
+\item \textbf{De-indexing.} OpenGL has a single index per vertex, whereas OBJ indexes positions, UVs and normals
+  separately. Every triangle corner $(v,t,n)$ is packed into one 64-bit key $\big(v\,(T{+}1)+t{+}1\big)(N{+}1)+n{+}1$ ($T$, $N$:
+  number of UVs and normals). \code{np.unique} on the keys returns the unique vertices and, as its inverse, the index
+  buffer. Triangles are first sorted by material, so every sub-mesh is one contiguous index range.
+\item \textbf{Normals} are taken from the file and recomputed (area-weighted face normals accumulated with
+  \code{np.bincount}) only for corners whose normal is missing or zero.
+\item \textbf{MTL.} \code{newmtl}, \code{Kd}, \code{Ks}, \code{Ke}, \code{Ns}, \code{d}/\code{Tr} and \code{map_Kd}. Texture
+  statements may carry options (\code{-s}, \code{-o}, \code{-bm}, \dots), file names with spaces, back-slashes or the
+  author's absolute path; the texture is looked up as written, next to the MTL, and finally by name,
+  case-insensitively, below the model folder. Missing libraries, textures and materials produce warnings and default
+  materials instead of errors.
+\item \textbf{Cache.} The raw parse (positions, UVs, normals, triangle corners, material and object ids) is stored as an
+  uncompressed \code{.npz} in \code{assets/.cache/}. The cache key hashes the path, size, modification time and parser
+  version, so editing a file invalidates it, and the write is atomic.
+\end{itemize}
+\begin{figure}[tbp]
+\centering
+\begin{minipage}[t]{0.57\linewidth}\vspace{0pt}
+\begin{tikzpicture}[node distance=1.7mm]
+\node[mstep=91mm] (a) {\textbf{1. One cheap pass over the lines}: sort each line by its first bytes; \code{v}/\code{vt}/\code{vn}
+  lines are kept as raw bytes};
+\node[mstep=91mm, below=of a] (b) {\textbf{2. Bulk numeric parse}: \code{np.array(b" ".join(lines).split(), float)};
+  also \code{v x y z r g b} and 2- or 3-component \code{vt}};
+\node[mstep=91mm, below=of b] (c) {\textbf{3. Faces grouped by index form} (\code{v}, \code{v/vt}, \code{v//vn},
+  \code{v/vt/vn}); negative indices: $i<0\mapsto\mathrm{count}_f+i$, $i>0\mapsto i-1$};
+\node[mstep=91mm, below=of c, fill=accentlight, draw=accent] (d) {\textbf{4. Triangulate}: triangles and quads in one
+  vectorised step (concave quad: diagonal 1--3); $k>4$: project on the Newell plane, ear clipping, area check};
+\node[mstep=91mm, below=of d, fill=accentlight, draw=accent] (e) {\textbf{5. De-index}: key
+  $\big(v(T{+}1)+t{+}1\big)(N{+}1)+n{+}1$ per corner (64 bit) $\rightarrow$ \code{np.unique} $\rightarrow$ unique
+  vertices and, as the inverse, the index buffer};
+\node[mstep=91mm, below=of e] (f) {\textbf{6. Sort by material} $\rightarrow$ sub-meshes = contiguous index ranges; normals
+  only where missing; raw parse cached as \code{.npz} (key: path, size, mtime, parser version)};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[marr] (\u) -- (\v);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\linewidth}\vspace{0pt}
+\centering
+\begin{tikzpicture}[scale=1.05]
+\coordinate (P0) at (0,0); \coordinate (P1) at (2.4,0); \coordinate (P2) at (2.8,1.4); \coordinate (P3) at (1.6,1.0);
+\coordinate (P4) at (1.9,2.3); \coordinate (P5) at (0.4,2.1); \coordinate (P6) at (0.8,1.05);
+\fill[accent!25] (P0) -- (P1) -- (P2) -- cycle;
+\draw[thick,bkblue] (P0) -- (P1) -- (P2) -- (P3) -- (P4) -- (P5) -- (P6) -- cycle;
+\draw[dashed,accent,thick] (P0) -- (P2);
+\foreach \p in {P0,P1,P2,P4,P5} \fill[bkblue] (\p) circle (1.3pt);
+\foreach \p in {P3,P6} \fill[red!75!black] (\p) circle (1.7pt);
+\node[font=\scriptsize,accent!80!black] at (1.75,0.35) {ear};
+\node[font=\scriptsize,red!70!black,above left] at (P3) {reflex};
+\node[font=\scriptsize,below] at (P1) {$\mathbf p_1$};
+\node[font=\scriptsize,below] at (P0) {$\mathbf p_0$};
+\node[font=\scriptsize,right] at (P2) {$\mathbf p_2$};
+\end{tikzpicture}\\[1mm]
+{\scriptsize Ear clipping: corner $\mathbf p_1$ is convex and its triangle contains no other vertex, so it is cut off;
+repeat on the remaining polygon. Reflex corners are never ears.}\\[3mm]
+{\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l@{\hspace{2mm}}l@{}}
+\toprule
+corners $(v,t,n)$ & $(1,1,1)(2,2,1)(3,3,1)$\\
+ & $(1,1,1)(3,3,1)(4,4,1)$\\
+keys & $k_1\,k_2\,k_3\;\;k_1\,k_3\,k_4$\\
+\code{np.unique} & vertices $[k_1,k_2,k_3,k_4]$\\
+inverse $=$ EBO & $[0,1,2,\;0,2,3]$\\
+\bottomrule
+\end{tabular}}\\[1mm]
+{\scriptsize De-indexing two triangles that share an edge.}
+\end{minipage}
+\caption{Mechanism of the OBJ loader. Left: the six stages; only stage~1 touches every line in Python, everything else is
+vectorised numpy. Right: ear clipping of a concave $n$-gon after projection onto its Newell plane
+$\mathbf n=\sum_i\mathbf p_i\times\mathbf p_{i+1}$, and de-indexing of OBJ's separate position/UV/normal indices into
+OpenGL's single index.}
+\label{fig:objloader}
+\end{figure}
+
+\paragraph{PLY.} The header is parsed generically (any element and property order, extra properties ignored). Binary
+elements with fixed-size records are read with one \code{np.frombuffer} and a structured dtype; ASCII elements, and
+faces whose lists all have the same length, are converted in bulk; anything else is read record by record. Vertex
+colours (\code{red}/\code{green}/\code{blue}, 8-bit or float) become the diffuse colour.
+
+Table~\ref{tab:loader} shows the measured cost. The whole library loads in well under a second from the cache,
+and \code{select} reduces the Mustang to a tenth of its triangles.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Downloaded files as seen by the loader (measured on an RTX~3060 workstation, Python 3.12). Polygons: triangles / quads / n-gons ($k>4$).
+\emph{Kept}: triangles after \code{select}, summed over the entries that use the file. \emph{Parse}: first read of the text;
+\emph{cached}: cache read, selection, de-indexing and normalisation of all entries of the file.}
+\label{tab:loader}
+\setlength{\tabcolsep}{3.5pt}
+\makeatletter
+\IfFileExists{figures/data/loader_table.tex}{\def\loaderrows{\@@input figures/data/loader_table.tex }}%
+  {\def\loaderrows{\multicolumn{10}{c}{\scriptsize\ttfamily figures/data/loader\_table.tex not generated yet}\\}}
+\makeatother
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrcrrrrrr}
+\toprule
+\textbf{File} & \textbf{MB} & \textbf{Vertices} & \textbf{Polygons (3 / 4 / $>$4)} & \textbf{Triangles} & \textbf{Kept} & \textbf{Obj.} & \textbf{Mat.} & \textbf{Parse s} & \textbf{Cached s}\\
+\midrule
+\loaderrows
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{FBX to OBJ converter}
+\label{sec:fbx}
+The renderer only loads OBJ and PLY, so files in other formats are converted first, with our own converter
+\code{tools/fbx2obj.py} (numpy and the standard library only). It reads both FBX encodings:
+\begin{itemize}\sloppy
+\item \textbf{Binary FBX} is a tree of node records (end offset, property count and list length; 32-bit before
+  version 7.5, 64-bit after), whose typed properties are scalars, strings, raw blobs or arrays that may be
+  zlib-compressed. \textbf{ASCII FBX} has the same tree as indented \texttt{Name: values \{ ... \}} blocks, with arrays
+  written as \texttt{*N \{ a: ... \}}.
+\item \textbf{Meshes.} \code{Vertices} holds the positions; in \code{PolygonVertexIndex} a negative index $-i-1$ closes a
+  polygon. Normals, UVs and material indices live in layer elements whose mapping (\code{ByPolygonVertex},
+  \code{ByVertex}, \code{ByPolygon}, \code{AllSame}) and reference mode (\code{Direct}, \code{IndexToDirect}) are
+  resolved to one value per polygon corner; duplicate UVs and normals are merged again for the OBJ.
+\item \textbf{Transforms.} Objects are linked by \code{OO} connections (geometry $\rightarrow$ model $\rightarrow$ parent
+  model, material $\rightarrow$ model). A model's matrix follows the FBX definition~\cite{fbx}
+  \[W = W_{parent}\;T\,R_{off}\,R_p\,R_{pre}\,R\,R_{post}^{-1}R_p^{-1}\;S_{off}\,S_p\,S\,S_p^{-1},\]
+  with $R$ built from Euler angles in the model's rotation order, followed by the non-inherited geometric transform. Normals are transformed
+  with $(W_{3\times3}^{-1})^\top$.
+\item \textbf{Materials.} \code{DiffuseColor}, \code{SpecularColor}, \code{Shininess} and \code{Opacity} become an MTL
+  file; a texture connected to a material's diffuse colour becomes its \code{map_Kd}.
+\end{itemize}
+Figure~\ref{fig:fbxtree} summarises the structure the converter walks. Figure~\ref{fig:fbx} shows why this matters: the
+Mercedes OBJ in the Free3D archive had lost its tyres, window glass and
+lamp covers in export, whereas the FBX in the same archive is complete. The converted files are written next to the
+originals (\code{*_from_fbx.obj}), and the manifest records the source under \code{converted_from}.
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{0.92\linewidth}
+\begin{lstlisting}
+FBX   binary: node records (end offset, #properties, property-list length; 32-bit fields
+              before version 7.5, 64-bit from 7.5), typed properties, zlib-compressed arrays
+      ASCII : the same tree as  Name: values { ... },  arrays as  *N { a: ... }
+|-- Objects
+|   |-- Geometry   Vertices, PolygonVertexIndex (a negative index -i-1 closes a polygon)
+|   |              LayerElementNormal / UV / Material:
+|   |                mapping  ByPolygonVertex | ByVertex | ByPolygon | AllSame
+|   |                reference Direct | IndexToDirect
+|   |-- Model      Lcl Translation / Rotation / Scaling, rotation order, pivots, offsets,
+|   |              pre/post rotation, geometric (non-inherited) transform
+|   |-- Material   DiffuseColor, SpecularColor, Shininess, Opacity      -> MTL Kd, Ks, Ns, d
+|   `-- Texture    RelativeFilename                                     -> MTL map_Kd
+`-- Connections    OO links: geometry -> model -> parent model, material -> model,
+                   texture -> material (diffuse colour property)
+\end{lstlisting}
+\end{minipage}
+\caption{Structure of an FBX file as read by \code{tools/fbx2obj.py}. Every model that references a geometry is written as
+one OBJ object with its world matrix $W$ applied; instanced geometry is written once per instance, and polygons of
+mirrored instances ($\det W<0$) get their winding reversed.}
+\label{fig:fbxtree}
+\end{figure}
+
+\subsection{Problems found in the downloaded files}
+\label{sec:issues}
+Table~\ref{tab:issues} lists, for every downloaded file, what the inspection found and which manifest options handle it.
+
+{\small
+\begin{xltabular}{\linewidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\caption{Problems found in the downloaded files and how the manifest handles them.}\label{tab:issues}\\
+\toprule
+\textbf{File} & \textbf{Found by inspection} & \textbf{Handling (manifest options)}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{File} & \textbf{Found by inspection} & \textbf{Handling (manifest options)}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Mercedes GLS & the archive's OBJ has no tyres, no window glass and no lamp covers (only 193\,k of the 361\,k triangles are left), no MTL, a face with one vertex; off-centre; front towards $+Z$ &
+  the archive's binary FBX is complete (23 materials with real colours, 17 of them used by the mesh) and is converted with \code{tools/fbx2obj.py} (Figure~\ref{fig:fbx}); yaw $180^\circ$; \code{fit} length 5.21\,m (the real GLS); headlight and tail-light roles\\
+Ford Mustang & 112\,MB; studio set (backdrop, sun and light cards); a wheel-bolt object of 1.32\,M triangles, 90\,\% of the file; boolean ``arch'' cutters below the wheels; 1,899 n-gons of up to 64 sides; mixed \code{v/vt/vn} and \code{v//vn}; MTL missing &
+  \code{select} drops five object patterns (1.47\,M $\rightarrow$ 148\,k triangles); \code{fit} length 4.79\,m; all 16 remaining materials restored, including emissive headlights and glass\\
+Roadster & floor and two light cards; the car stands rotated by $30^\circ$ inside the set; 401 n-gons; almost no UVs; MTL colours are placeholders (green paint, grey everything) &
+  \code{select}; the yaw $210^\circ$ comes from a PCA of the paint vertices and the position of the brake lights; \code{fit} 4.3\,m; all 18 remaining materials restored with head, tail and indicator lights\\
+DAF truck & floor and light plane; cab towards $+Z$; four tyre textures shipped but not referenced by the MTL; every \code{Kd} = 0.64 &
+  \code{select}; yaw $180^\circ$; \code{fit} height 3.9\,m; tyre textures linked with \code{map_kd}; paint and cargo tints\\
+Bus & a single material called \code{default}, no UVs, MTL missing, long axis along $X$ &
+  yaw $90^\circ$; \code{fit} width 2.55\,m (an 8.5\,m midibus); a procedural livery applied by model-space box projection (Figure~\ref{fig:uvfix})\\
+BMX & Maya export with 59 groups and \code{vt} lines of three values; one material named after the author's local file \code{C:/Users/.../texture.jpg}; tyres, rims and frame share one material; MTL missing &
+  \code{assign_materials} by group name (tyre, rim, frame); yaw $180^\circ$; \code{fit} length 1.62\,m; the rider seat is the top of the seat polygons\\
+Trees 9 & seven trees and a fallen branch in one OBJ, arbitrary units; MTL paths with Windows back-slashes (\texttt{Texture\textbackslash\textbackslash{}X.jpg}); texture $V$ axis pointing down &
+  one manifest entry per tree with \code{include_objects} (7 used, a fallen branch skipped); \code{flip_v}; \code{fit} height 3.5--11\,m per species\\
+Building (apartment) & only an ASCII FBX 7.5 and four JPG textures in the archive &
+  converted with \code{tools/fbx2obj.py}; \code{fit} height 18\,m\\
+Standart House & arbitrary units; main facade along the long side ($\pm X$); 393 n-gons of up to 23 sides &
+  yaw $90^\circ$; \code{fit} height 19\,m\\
+Building (tower) & stands on an $18\times18$ ground plate with road markings; no UVs &
+  \code{select} drops the object \code{Plane}; \code{fit} height 32\,m; MTL colours kept\\
+Renderpeople scans & centimetres; facing $+Z$; no MTL (diffuse map not referenced); 100\,k and 30\,k versions, 8K and 2K textures &
+  the 30\,k-triangle version; \code{scale} 0.01 (real heights 1.70\,m and 1.87\,m); yaw $180^\circ$; 2K diffuse map linked with \code{map_kd}\\
+Stanford Bunny & ASCII PLY with extra vertex properties (\code{confidence}, \code{intensity}); no normals; 0.15\,m tall &
+  generic PLY header parsing; normals computed; \code{fit} height 1.15\,m; bronze or stone tint; placed on a concrete plinth on the sidewalk\\
+\end{xltabular}}
+
+\subsection{Manifest}
+\code{assets/models/manifest.json} maps a model key to its file, semantic class and options. Besides the import
+options above (\code{select}, \code{assign_materials}, \code{up_axis}, \code{rotate_y_deg}, \code{fit}/\code{scale},
+\code{recenter}, \code{flip_v}, \code{materials}) it holds \code{tints} (material $\rightarrow$ colour palette),
+\code{part_labels} (material $\rightarrow$ class), \code{states} (traffic-light lamp materials), \code{seat} (rider
+attachment point), \code{light_offset} (night lamp position), \code{role} and \code{footprint} (generator hints),
+\code{material_params} and \code{texture_params} (world-space mapping, facade tile size and window cells per texture), and
+\code{source} (provenance and licence). Listing~\ref{lst:manifest} shows a downloaded entry. \code{build_assets.py}
+rewrites only the procedural entries and keeps all others.
+
+\begin{lstlisting}[language=json,caption={Manifest entry of the Mustang (shortened).},label=lst:manifest,captionpos=b]
+"car_mustang": {"file": "downloaded/free3d/ford_mustang/Mustang 13.04.2021 Compressed.obj", "class": "car",
+  "select": {"exclude_objects": ["Bolt*", "Background*", "alights*", "Light*", "Arches*"]},
+  "fit": {"length": 4.79}, "recenter": true,
+  "materials": {"Gloss_Red": {"kd": [0.7, 0.06, 0.06], "ks": [0.55, 0.55, 0.55], "ns": 90},
+                "Windows.001": {"role": "glass"},
+                "White_Light.*": {"kd": [1, 1, 0.96], "ke": [0.9, 0.88, 0.8], "role": "headlight"}, ...},
+  "tints": {"Gloss_Red": "car_paint"},
+  "source": {"origin": "Free3D", "title": "Ford Mustang", "archive": "25-mustang-13.04.2021-obj.zip", ...}}
+\end{lstlisting}
+
+% % =====================================================================================
+\begin{thebibliography}{99}\small
+\bibitem{ambientcg} ambientCG. Free public-domain (CC0) PBR materials. \url{https://ambientcg.com}, accessed 2026-11-30.
+\bibitem{fbx} Autodesk. FBX SDK documentation: node transforms (\code{FbxNode}) and the binary file layout, 2020.
+\bibitem{blinn1977} J.~F. Blinn. Models of light reflection for computer synthesized pictures. \emph{SIGGRAPH}, 1977.
+\bibitem{cordts2016} M.~Cordts et al. The Cityscapes dataset for semantic urban scene understanding. \emph{CVPR}, 2016.
+\bibitem{dosovitskiy2017} A.~Dosovitskiy, G.~Ros, F.~Codevilla, A.~L\'opez, V.~Koltun. CARLA: An open urban driving simulator. \emph{CoRL}, 2017.
+\bibitem{eberly2002} D.~Eberly. Triangulation by ear clipping. Geometric Tools technical note, 2002.
+\bibitem{free3d} Free3D. Free 3D models. \url{https://free3d.com}, accessed 2026-11-30.
+\bibitem{gaidon2016} A.~Gaidon, Q.~Wang, Y.~Cabon, E.~Vig. Virtual worlds as proxy for multi-object tracking analysis. \emph{CVPR}, 2016.
+\bibitem{geiger2012} A.~Geiger, P.~Lenz, R.~Urtasun. Are we ready for autonomous driving? The KITTI vision benchmark suite. \emph{CVPR}, 2012.
+\bibitem{gribb2001} G.~Gribb, K.~Hartmann. Fast extraction of viewing frustum planes from the world-view-projection matrix. Technical note, 2001.
+\bibitem{lin2014} T.-Y.~Lin et al. Microsoft COCO: Common objects in context. \emph{ECCV}, 2014.
+\bibitem{meisters1975} G.~H. Meisters. Polygons have ears. \emph{The American Mathematical Monthly}, 82(6):648--651, 1975.
+\bibitem{milan2016} A.~Milan, L.~Leal-Taix\'e, I.~Reid, S.~Roth, K.~Schindler. MOT16: A benchmark for multi-object tracking. arXiv:1603.00831, 2016.
+\bibitem{narkowicz2016} K.~Narkowicz. ACES filmic tone mapping curve. Blog post, 2016.
+\bibitem{redmon2016} J.~Redmon, S.~Divvala, R.~Girshick, A.~Farhadi. You only look once: Unified, real-time object detection. \emph{CVPR}, 2016.
+\bibitem{reeves1987} W.~T. Reeves, D.~H. Salesin, R.~L. Cook. Rendering antialiased shadows with depth maps. \emph{SIGGRAPH}, 1987.
+\bibitem{renderpeople} Renderpeople. Free 3D people. \url{https://renderpeople.com/free-3d-people/}, accessed 2026-11-30.
+\bibitem{richter2016} S.~R. Richter, V.~Vineet, S.~Roth, V.~Koltun. Playing for data: Ground truth from computer games. \emph{ECCV}, 2016.
+\bibitem{ros2016} G.~Ros, L.~Sellart, J.~Materzynska, D.~Vazquez, A.~M. L\'opez. The SYNTHIA dataset: A large collection of synthetic images for semantic segmentation of urban scenes. \emph{CVPR}, 2016.
+\bibitem{schlick1994} C.~Schlick. An inexpensive BRDF model for physically-based rendering. \emph{Computer Graphics Forum}, 1994.
+\bibitem{tobin2017} J.~Tobin et al. Domain randomization for transferring deep neural networks from simulation to the real world. \emph{IROS}, 2017.
+\bibitem{treiber2000} M.~Treiber, A.~Hennecke, D.~Helbing. Congested traffic states in empirical observations and microscopic simulations. \emph{Physical Review E}, 2000.
+\bibitem{tremblay2018} J.~Tremblay et al. Training deep networks with synthetic data: Bridging the reality gap by domain randomization. \emph{CVPR Workshops}, 2018.
+\bibitem{turk1994} G.~Turk, M.~Levoy. Zippered polygon meshes from range images. \emph{SIGGRAPH}, 1994.
+\bibitem{williams1978} L.~Williams. Casting curved shadows on curved surfaces. \emph{SIGGRAPH}, 1978.
+\end{thebibliography}
+
+\end{document}

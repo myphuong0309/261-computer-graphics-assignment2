@@ -1,0 +1,48 @@
+{
+ "camera": {
+  "mode": "dashcam",
+  "position_world": [5.1629, 1.3596, 0.0],
+  "yaw_deg": 4.8134,
+  "pitch_deg": -1.1507,
+  "fov_y_deg": 66.5873,
+  "intrinsics_K": [
+   [548.180105, 0.0, 639.5],
+   [0.0, 548.180105, 359.5],
+   [0.0, 0.0, 1.0]
+  ],
+  "extrinsics_world_to_camera_opencv": [
+   [0.996368, 0.012927, -0.084163, -5.161701],
+   [0.014569, -0.999715, 0.018925, 1.283989],
+   [-0.083894, -0.020083, -0.996272, 0.460439],
+   [0.0, 0.0, 0.0, 1.0]
+  ]
+ },
+ "environment": {
+  "time_of_day": "noon",
+  "sun_elevation": 67.69413,
+  "sun_azimuth": 3.88732,
+  "fog_density": 0.00208,
+  "exposure": 0.96398
+ },
+ "objects": [
+  {
+   "track_id": 126,
+   "class": "car",
+   "model": "car_mercedes_gls",
+   "bbox_xywh": [660, 346, 13, 12],
+   "visible_pixels": 105,
+   "amodal_pixels": 138,
+   "occlusion": 0.2391,
+   "truncation": 0.0,
+   "distance_m": 82.638,
+   "position_world": [2.018, 0.0, -85.1417],
+   "yaw_deg": -1.954,
+   "dimensions_m": {"width": 2.144, "height": 1.823, "length": 5.21},
+   "center_camera_cv": [4.0265, -1.2089, 85.0972],
+   "speed_mps": 6.834,
+   "attributes": {"lane": 0, "parked": false}
+  },
+  ...
+ ],
+ "captions": ["A city street from a car's dashboard camera at midday, with five cars and four motorbikes on the road. Seven people are on the sidewalks, three riders are wearing helmets and the traffic light ahead shows red. The closest vehicle is a car, about 6 m away on the left."]
+}

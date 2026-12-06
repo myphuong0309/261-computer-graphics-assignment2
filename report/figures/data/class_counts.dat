@@ -1,0 +1,9 @@
+class count
+car 761
+motorcycle 393
+person 889
+bus 96
+truck 102
+bicycle 81
+traffic-light 115
+traffic-sign 219

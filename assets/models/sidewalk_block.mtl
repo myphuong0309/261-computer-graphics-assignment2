@@ -1,0 +1,10 @@
+# materials for sidewalk_block.obj
+
+newmtl sidewalk
+Ka 0.2000 0.2000 0.2000
+Kd 1.0000 1.0000 1.0000
+Ks 0.0500 0.0500 0.0500
+Ns 8.0
+d 1.0
+illum 2
+map_Kd ../textures/downloaded/PavingStones092.jpg

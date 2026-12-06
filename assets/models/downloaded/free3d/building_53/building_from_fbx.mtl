@@ -1,0 +1,35 @@
+# converted from building.fbx by tools/fbx2obj.py
+
+newmtl _1
+Kd 0.6314 0.6314 0.6157
+Ks 0.3300 0.3300 0.3300
+Ns 20.0
+d 1.000
+map_Kd _1.jpg
+
+newmtl _2
+Kd 0.6588 0.5686 0.4784
+Ks 0.3300 0.3300 0.3300
+Ns 20.0
+d 1.000
+map_Kd _2.jpg
+
+newmtl _4
+Kd 0.7608 0.7412 0.7059
+Ks 0.3300 0.3300 0.3300
+Ns 20.0
+d 1.000
+map_Kd _4.jpg
+
+newmtl FrontColor
+Kd 1.0000 1.0000 1.0000
+Ks 0.3300 0.3300 0.3300
+Ns 20.0
+d 1.000
+
+newmtl _3
+Kd 0.6667 0.6706 0.6667
+Ks 0.3300 0.3300 0.3300
+Ns 20.0
+d 1.000
+map_Kd _3.jpg

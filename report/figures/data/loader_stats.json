@@ -1,0 +1,216 @@
+{
+ "mercedes_gls580_from_fbx.obj": {
+  "keys": [
+   "car_mercedes_gls"
+  ],
+  "mb": 34.5,
+  "vertices": 332922,
+  "polygons": "361,236 / 0 / 0",
+  "triangles": 361236,
+  "kept": 361236,
+  "objects": 1,
+  "materials": 17,
+  "forms": "v/vt/vn",
+  "parse_s": 1.1,
+  "cache_s": 0.01,
+  "load_cached_s": 0.11
+ },
+ "Mustang...Compressed.obj": {
+  "keys": [
+   "car_mustang"
+  ],
+  "mb": 111.7,
+  "vertices": 753673,
+  "polygons": "314 / 725,331 / 1,899",
+  "triangles": 1471794,
+  "kept": 148116,
+  "objects": 37,
+  "materials": 21,
+  "forms": "v//vn, v/vt/vn",
+  "parse_s": 4.65,
+  "cache_s": 0.04,
+  "load_cached_s": 0.11
+ },
+ "Roadster.obj": {
+  "keys": [
+   "car_roadster"
+  ],
+  "mb": 14.9,
+  "vertices": 143287,
+  "polygons": "2,105 / 135,769 / 401",
+  "triangles": 278506,
+  "kept": 278496,
+  "objects": 125,
+  "materials": 19,
+  "forms": "v//vn, v/vt/vn",
+  "parse_s": 0.65,
+  "cache_s": 0.01,
+  "load_cached_s": 0.07
+ },
+ "truck_daf.obj": {
+  "keys": [
+   "truck_daf"
+  ],
+  "mb": 35.3,
+  "vertices": 262085,
+  "polygons": "72 / 257,429 / 32",
+  "triangles": 515090,
+  "kept": 515072,
+  "objects": 15,
+  "materials": 14,
+  "forms": "v//vn, v/vt/vn",
+  "parse_s": 1.07,
+  "cache_s": 0.01,
+  "load_cached_s": 0.13
+ },
+ "bus.obj": {
+  "keys": [
+   "bus_midibus"
+  ],
+  "mb": 0.4,
+  "vertices": 1670,
+  "polygons": "10 / 1,550 / 33",
+  "triangles": 3303,
+  "kept": 3303,
+  "objects": 2,
+  "materials": 1,
+  "forms": "v//vn",
+  "parse_s": 0.01,
+  "cache_s": 0.0,
+  "load_cached_s": 0.0
+ },
+ "BMX.obj": {
+  "keys": [
+   "bicycle_bmx"
+  ],
+  "mb": 36.4,
+  "vertices": 201515,
+  "polygons": "278,298 / 0 / 0",
+  "triangles": 278298,
+  "kept": 278298,
+  "objects": 59,
+  "materials": 3,
+  "forms": "v/vt/vn",
+  "parse_s": 0.95,
+  "cache_s": 0.01,
+  "load_cached_s": 0.11
+ },
+ "trees9.obj": {
+  "keys": [
+   "tree_redwood",
+   "tree_poplar",
+   "tree_umbrella",
+   "tree_columnar",
+   "tree_autumn",
+   "tree_spruce_young",
+   "tree_olive_small"
+  ],
+  "mb": 33.6,
+  "vertices": 252178,
+  "polygons": "246,884 / 0 / 0",
+  "triangles": 246884,
+  "kept": 240880,
+  "objects": 8,
+  "materials": 8,
+  "forms": "v/vt/vn",
+  "parse_s": 0.9,
+  "cache_s": 0.01,
+  "load_cached_s": 0.07
+ },
+ "bun_zipper.ply": {
+  "keys": [
+   "statue_bunny"
+  ],
+  "mb": 3.0,
+  "vertices": 35947,
+  "polygons": "69,451 / 0 / 0",
+  "triangles": 69451,
+  "kept": 69451,
+  "objects": 1,
+  "materials": 1,
+  "forms": "ascii",
+  "parse_s": 0.04,
+  "cache_s": NaN,
+  "load_cached_s": 0.04
+ },
+ "building_from_fbx.obj": {
+  "keys": [
+   "building_apartment"
+  ],
+  "mb": 0.2,
+  "vertices": 3224,
+  "polygons": "842 / 581 / 27",
+  "triangles": 2201,
+  "kept": 2201,
+  "objects": 1,
+  "materials": 5,
+  "forms": "v/vt/vn",
+  "parse_s": 0.01,
+  "cache_s": 0.0,
+  "load_cached_s": 0.0
+ },
+ "House.obj": {
+  "keys": [
+   "building_house"
+  ],
+  "mb": 2.2,
+  "vertices": 31049,
+  "polygons": "9 / 21,634 / 393",
+  "triangles": 46790,
+  "kept": 46790,
+  "objects": 131,
+  "materials": 10,
+  "forms": "v//vn, v/vt/vn",
+  "parse_s": 0.15,
+  "cache_s": 0.0,
+  "load_cached_s": 0.01
+ },
+ "Building,.obj": {
+  "keys": [
+   "building_tower"
+  ],
+  "mb": 2.1,
+  "vertices": 30430,
+  "polygons": "0 / 28,931 / 0",
+  "triangles": 57862,
+  "kept": 57832,
+  "objects": 13,
+  "materials": 12,
+  "forms": "v//vn",
+  "parse_s": 0.08,
+  "cache_s": 0.0,
+  "load_cached_s": 0.02
+ },
+ "rp_mei_posed_001_30k.obj": {
+  "keys": [
+   "person_rp_mei"
+  ],
+  "mb": 4.9,
+  "vertices": 15006,
+  "polygons": "30,004 / 0 / 0",
+  "triangles": 30004,
+  "kept": 30004,
+  "objects": 1,
+  "materials": 0,
+  "forms": "v/vt/vn",
+  "parse_s": 0.13,
+  "cache_s": 0.0,
+  "load_cached_s": 0.02
+ },
+ "rp_dennis_posed_004_30k.obj": {
+  "keys": [
+   "person_rp_dennis"
+  ],
+  "mb": 2.8,
+  "vertices": 15022,
+  "polygons": "30,040 / 0 / 0",
+  "triangles": 30040,
+  "kept": 30040,
+  "objects": 1,
+  "materials": 0,
+  "forms": "v/vt/vn",
+  "parse_s": 0.08,
+  "cache_s": 0.0,
+  "load_cached_s": 0.01
+ }
+}

@@ -1,0 +1,6 @@
+# UrbanSynth - only libraries permitted by the assignment
+glfw>=2.6          # window + OpenGL 3.3 core context
+PyOpenGL>=3.1.7    # OpenGL bindings
+numpy>=1.24
+opencv-python>=4.8 # contours / polygons / colour maps
+Pillow>=10.1       # image I/O, HUD text

@@ -1,0 +1,1238 @@
+{
+  "_comment": "Asset manifest: maps a model key to its file, semantic class and options (see urbansynth/assets.py). Procedural entries are rewritten by tools/build_assets.py; downloaded entries are edited by hand.",
+  "palettes": {
+    "car_paint": [
+      [0.92, 0.92, 0.92],
+      [0.08, 0.08, 0.09],
+      [0.62, 0.63, 0.66],
+      [0.35, 0.36, 0.38],
+      [0.65, 0.07, 0.08],
+      [0.1, 0.22, 0.5],
+      [0.05, 0.1, 0.25],
+      [0.78, 0.72, 0.6],
+      [0.95, 0.75, 0.1],
+      [0.15, 0.35, 0.22],
+      [0.85, 0.85, 0.8],
+      [0.45, 0.1, 0.12]
+    ],
+    "bus_paint": [
+      [0.1, 0.55, 0.3],
+      [0.85, 0.2, 0.15],
+      [0.95, 0.8, 0.15],
+      [0.15, 0.4, 0.75],
+      [0.92, 0.92, 0.92]
+    ],
+    "truck_paint": [
+      [0.92, 0.92, 0.92],
+      [0.15, 0.3, 0.7],
+      [0.75, 0.12, 0.1],
+      [0.2, 0.45, 0.25],
+      [0.95, 0.65, 0.1]
+    ],
+    "cargo": [
+      [0.9, 0.9, 0.88],
+      [0.75, 0.75, 0.74],
+      [0.2, 0.35, 0.6],
+      [0.85, 0.55, 0.15],
+      [0.55, 0.2, 0.15]
+    ],
+    "moto_paint": [
+      [0.08, 0.08, 0.09],
+      [0.7, 0.08, 0.1],
+      [0.92, 0.92, 0.92],
+      [0.15, 0.3, 0.7],
+      [0.62, 0.63, 0.66],
+      [0.85, 0.6, 0.1],
+      [0.3, 0.55, 0.65]
+    ],
+    "bike_paint": [
+      [0.08, 0.08, 0.09],
+      [0.75, 0.1, 0.1],
+      [0.15, 0.3, 0.7],
+      [0.92, 0.92, 0.92],
+      [0.2, 0.55, 0.3]
+    ],
+    "shirt": "random",
+    "pants": [
+      [0.12, 0.15, 0.28],
+      [0.08, 0.08, 0.09],
+      [0.55, 0.48, 0.35],
+      [0.35, 0.35, 0.37],
+      [0.3, 0.38, 0.55]
+    ],
+    "skin": [
+      [0.93, 0.76, 0.64],
+      [0.85, 0.66, 0.52],
+      [0.72, 0.53, 0.4],
+      [0.55, 0.38, 0.27],
+      [0.4, 0.27, 0.19]
+    ],
+    "hair": [
+      [0.05, 0.04, 0.03],
+      [0.2, 0.13, 0.08],
+      [0.35, 0.25, 0.15],
+      [0.1, 0.08, 0.06]
+    ],
+    "helmet": [
+      [0.92, 0.92, 0.92],
+      [0.8, 0.12, 0.12],
+      [0.12, 0.25, 0.65],
+      [0.95, 0.75, 0.1],
+      [0.08, 0.08, 0.09],
+      [0.2, 0.55, 0.3]
+    ],
+    "statue": [
+      [0.55, 0.4, 0.22],
+      [0.42, 0.3, 0.18],
+      [0.8, 0.79, 0.76],
+      [0.55, 0.56, 0.58],
+      [0.3, 0.31, 0.33]
+    ],
+    "plinth": [
+      [0.62, 0.61, 0.58],
+      [0.48, 0.47, 0.45],
+      [0.7, 0.66, 0.58]
+    ]
+  },
+  "models": {
+    "motorcycle_scooter": {
+      "file": "motorcycle_scooter.obj",
+      "class": "motorcycle",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 664,
+      "bounds_min": [-0.36, 0.0, -0.93],
+      "bounds_max": [0.36, 1.375, 0.925],
+      "tints": {
+        "paint": "moto_paint"
+      },
+      "seat": [0.0, 0.84, 0.22]
+    },
+    "person_standing": {
+      "file": "person_standing.obj",
+      "class": "person",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 1356,
+      "bounds_min": [-0.2866, 0.0, -0.1786],
+      "bounds_max": [0.2866, 1.7249, 0.1786],
+      "tints": {
+        "shirt": "shirt",
+        "pants": "pants",
+        "skin": "skin",
+        "hair": "hair"
+      },
+      "role": "standing"
+    },
+    "person_walking": {
+      "file": "person_walking.obj",
+      "class": "person",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 1356,
+      "bounds_min": [-0.2801, 0.0, -0.4998],
+      "bounds_max": [0.282, 1.6566, 0.4672],
+      "tints": {
+        "shirt": "shirt",
+        "pants": "pants",
+        "skin": "skin",
+        "hair": "hair"
+      },
+      "role": "walking"
+    },
+    "person_riding": {
+      "file": "person_riding.obj",
+      "class": "person",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 1356,
+      "bounds_min": [-0.2942, -0.4079, -0.6643],
+      "bounds_max": [0.2942, 0.9029, 0.1341],
+      "tints": {
+        "shirt": "shirt",
+        "pants": "pants",
+        "skin": "skin",
+        "helmet": "helmet"
+      },
+      "role": "rider"
+    },
+    "traffic_light_overhead": {
+      "file": "traffic_light_overhead.obj",
+      "class": "traffic_light",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 564,
+      "bounds_min": [-4.2, 0.0, -0.185],
+      "bounds_max": [0.11, 5.9, 0.3],
+      "part_labels": {
+        "pole_metal": "pole"
+      },
+      "states": {
+        "red": "lamp_red",
+        "yellow": "lamp_yellow",
+        "green": "lamp_green"
+      }
+    },
+    "sign_stop": {
+      "file": "sign_stop.obj",
+      "class": "traffic_sign",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 68,
+      "bounds_min": [-0.3511, 0.0, -0.035],
+      "bounds_max": [0.3511, 2.5711, 0.055],
+      "part_labels": {
+        "pole_metal": "pole"
+      },
+      "sign_type": "stop"
+    },
+    "sign_speed40": {
+      "file": "sign_speed40.obj",
+      "class": "traffic_sign",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 148,
+      "bounds_min": [-0.35, 0.0, -0.035],
+      "bounds_max": [0.35, 2.57, 0.055],
+      "part_labels": {
+        "pole_metal": "pole"
+      },
+      "sign_type": "speed_limit_40"
+    },
+    "sign_noparking": {
+      "file": "sign_noparking.obj",
+      "class": "traffic_sign",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 148,
+      "bounds_min": [-0.35, 0.0, -0.035],
+      "bounds_max": [0.35, 2.57, 0.055],
+      "part_labels": {
+        "pole_metal": "pole"
+      },
+      "sign_type": "no_parking"
+    },
+    "sign_crossing": {
+      "file": "sign_crossing.obj",
+      "class": "traffic_sign",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 52,
+      "bounds_min": [-0.32, 0.0, -0.035],
+      "bounds_max": [0.32, 2.55, 0.055],
+      "part_labels": {
+        "pole_metal": "pole"
+      },
+      "sign_type": "pedestrian_crossing"
+    },
+    "street_lamp": {
+      "file": "street_lamp.obj",
+      "class": "pole",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 184,
+      "bounds_min": [-2.275, 0.0, -0.2],
+      "bounds_max": [0.2, 8.1999, 0.2],
+      "light_offset": [-1.95, 7.9, 0.0]
+    },
+    "bush_planter": {
+      "file": "bush_planter.ply",
+      "class": "vegetation",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 252,
+      "bounds_min": [-0.8224, 0.0, -0.45],
+      "bounds_max": [0.8, 1.0484, 0.5128],
+      "role": "planter"
+    },
+    "building_block": {
+      "file": "building_block.obj",
+      "class": "building",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 12,
+      "bounds_min": [-0.5, 0.0, -0.5],
+      "bounds_max": [0.5, 1.0, 0.5],
+      "material_params": {
+        "facade": {
+          "uv_mode": "world",
+          "uv_scale": [0.052083, 0.052083],
+          "facade": true,
+          "facade_mode": "photo",
+          "cells": [6, 6]
+        }
+      },
+      "textures": [
+        "downloaded/facade_Facade018A.png",
+        "downloaded/facade_Facade019A.png",
+        "downloaded/facade_Facade020A.png",
+        "downloaded/facade_Facade006.png",
+        "downloaded/facade_Facade001.png"
+      ],
+      "texture_params": {
+        "downloaded/facade_Facade018A.png": {
+          "uv_scale": [0.052083, 0.052083],
+          "facade_mode": "photo",
+          "cells": [6, 6]
+        },
+        "downloaded/facade_Facade019A.png": {
+          "uv_scale": [0.052083, 0.052083],
+          "facade_mode": "photo",
+          "cells": [6, 6]
+        },
+        "downloaded/facade_Facade020A.png": {
+          "uv_scale": [0.052083, 0.052083],
+          "facade_mode": "photo",
+          "cells": [6, 6]
+        },
+        "downloaded/facade_Facade006.png": {
+          "uv_scale": [0.039062, 0.039062],
+          "facade_mode": "photo",
+          "cells": [14, 8]
+        },
+        "downloaded/facade_Facade001.png": {
+          "uv_scale": [0.03125, 0.03125],
+          "facade_mode": "photo",
+          "cells": [16, 10]
+        }
+      }
+    },
+    "sidewalk_block": {
+      "file": "sidewalk_block.obj",
+      "class": "sidewalk",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 12,
+      "bounds_min": [-0.5, 0.0, -0.5],
+      "bounds_max": [0.5, 1.0, 0.5],
+      "material_params": {
+        "sidewalk": {
+          "uv_mode": "world",
+          "uv_scale": [0.645161, 0.645161]
+        }
+      },
+      "textures": [
+        "downloaded/PavingStones092.jpg",
+        "downloaded/PavingStones128.jpg"
+      ],
+      "texture_params": {
+        "downloaded/PavingStones092.jpg": {
+          "uv_scale": [0.645161, 0.645161]
+        },
+        "downloaded/PavingStones128.jpg": {
+          "uv_scale": [0.285714, 0.285714]
+        }
+      }
+    },
+    "plinth": {
+      "file": "sidewalk_block.obj",
+      "class": "static",
+      "role": "plinth",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py",
+        "notes": "same file as sidewalk_block, used as the base of a statue"
+      },
+      "triangles": 12,
+      "bounds_min": [-0.5, 0.0, -0.5],
+      "bounds_max": [0.5, 1.0, 0.5],
+      "material_params": {
+        "sidewalk": {
+          "uv_mode": "world",
+          "uv_scale": [0.909091, 0.909091]
+        }
+      },
+      "tints": {
+        "sidewalk": "plinth"
+      },
+      "materials": {
+        "sidewalk": {
+          "map_kd": "downloaded/Concrete034.jpg"
+        }
+      }
+    },
+    "road_4lane": {
+      "file": "road_4lane.obj",
+      "class": "road",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 30,
+      "bounds_min": [-7.0, 0.0, -280.0],
+      "bounds_max": [7.0, 0.0, 80.0]
+    },
+    "crosswalk": {
+      "file": "crosswalk.obj",
+      "class": "road",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 140,
+      "bounds_min": [-6.25, 0.0, -2.0],
+      "bounds_max": [7.0, 0.016, 2.775]
+    },
+    "ground_plane": {
+      "file": "ground_plane.obj",
+      "class": "terrain",
+      "source": {
+        "origin": "procedural",
+        "tool": "tools/build_assets.py"
+      },
+      "triangles": 2,
+      "bounds_min": [-0.5, 0.0, -0.5],
+      "bounds_max": [0.5, 0.0, 0.5],
+      "material_params": {
+        "terrain": {
+          "uv_mode": "world",
+          "uv_scale": [0.714286, 0.714286]
+        }
+      }
+    },
+    "car_mercedes_gls": {
+      "file": "downloaded/free3d/mercedes_gls580/mercedes_gls580_from_fbx.obj",
+      "class": "car",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Mercedes-Benz GLS 580 (2020)",
+        "archive": "32-mercedes-benz-gls-580-2020.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "the archive's OBJ lacks the tyres, window glass and lamp covers (193k of 361k polygons, no MTL); its FBX is complete and is converted with tools/fbx2obj.py"
+      },
+      "converted_from": "downloaded/free3d/mercedes_gls580/uploads_files_2787791_Mercedes+Benz+GLS+580.fbx",
+      "rotate_y_deg": 180,
+      "fit": {
+        "length": 5.21
+      },
+      "recenter": true,
+      "materials": {
+        "Polar_White": {
+          "kd": [0.92, 0.92, 0.92],
+          "ks": [0.55, 0.55, 0.55],
+          "ns": 90
+        },
+        "Color_M02": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "Lights_Glass": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200,
+          "opacity": 1.0
+        },
+        "Color_M01": {
+          "kd": [1.0, 1.0, 0.96],
+          "ke": [0.9, 0.88, 0.8],
+          "role": "headlight"
+        },
+        "Color_A0*": {
+          "ke": [0.35, 0.01, 0.01],
+          "role": "taillight"
+        },
+        "Tyres": {
+          "kd": [0.035, 0.035, 0.037],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 6
+        },
+        "material": {
+          "kd": [0.2, 0.2, 0.2],
+          "map_kd": null
+        }
+      },
+      "tints": {
+        "Polar_White": "car_paint"
+      }
+    },
+    "car_mustang": {
+      "file": "downloaded/free3d/ford_mustang/Mustang 13.04.2021 Compressed.obj",
+      "class": "car",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Ford Mustang",
+        "archive": "25-mustang-13.04.2021-obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "studio scene: backdrop, light cards and a 1.32M-triangle wheel-bolt object removed by 'select'; MTL missing"
+      },
+      "select": {
+        "exclude_objects": [
+          "Bolt*",
+          "Background*",
+          "alights*",
+          "Light*",
+          "Arches*"
+        ]
+      },
+      "fit": {
+        "length": 4.79
+      },
+      "recenter": true,
+      "materials": {
+        "Gloss_Red": {
+          "kd": [0.7, 0.06, 0.06],
+          "ks": [0.55, 0.55, 0.55],
+          "ns": 90
+        },
+        "Gloss_Black": {
+          "kd": [0.03, 0.03, 0.03],
+          "ks": [0.5, 0.5, 0.5],
+          "ns": 80
+        },
+        "Matte_Black": {
+          "kd": [0.035, 0.035, 0.037],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 6
+        },
+        "Material.001": {
+          "kd": [0.06, 0.06, 0.065],
+          "ks": [0.3, 0.3, 0.3],
+          "ns": 40
+        },
+        "Material": {
+          "kd": [0.35, 0.35, 0.36],
+          "ks": [0.4, 0.4, 0.4],
+          "ns": 40
+        },
+        "Mirror": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "Material.006": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "Windows.001": {
+          "role": "glass"
+        },
+        "Glass.001": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200
+        },
+        "Glass.002": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200
+        },
+        "White_Light.*": {
+          "kd": [1.0, 1.0, 0.96],
+          "ke": [0.9, 0.88, 0.8],
+          "role": "headlight"
+        },
+        "Material.005": {
+          "kd": [1.0, 1.0, 0.96],
+          "ke": [0.9, 0.88, 0.8],
+          "role": "headlight"
+        },
+        "Material.007": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200
+        },
+        "Material.002": {
+          "kd": [0.04, 0.04, 0.04],
+          "ks": [0.05, 0.05, 0.05],
+          "ns": 8
+        },
+        "None": {
+          "kd": [0.04, 0.04, 0.04],
+          "ks": [0.05, 0.05, 0.05],
+          "ns": 8
+        }
+      },
+      "tints": {
+        "Gloss_Red": "car_paint"
+      }
+    },
+    "car_roadster": {
+      "file": "downloaded/free3d/roadster/Roadster.obj",
+      "class": "car",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Roadster (vintage)",
+        "archive": "74-roadster.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "rotated 30 deg about Y inside a studio set; floor and two light cards removed by 'select'; MTL colours are placeholders"
+      },
+      "select": {
+        "exclude_objects": [
+          "Plane.001",
+          "Plane.003",
+          "Plane.004*"
+        ]
+      },
+      "rotate_y_deg": 210,
+      "fit": {
+        "length": 4.3
+      },
+      "recenter": true,
+      "materials": {
+        "BMD_CarPaint_0020": {
+          "kd": [0.12, 0.25, 0.45],
+          "ks": [0.55, 0.55, 0.55],
+          "ns": 90
+        },
+        "gumm": {
+          "kd": [0.035, 0.035, 0.037],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 6
+        },
+        "chrome*": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "BMD_Chrome_0019": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "BMD_PBRMetallic": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "steel": {
+          "kd": [0.25, 0.25, 0.26],
+          "ks": [0.6, 0.6, 0.6],
+          "ns": 60
+        },
+        "None": {
+          "kd": [0.4, 0.4, 0.41],
+          "ks": [0.5, 0.5, 0.5],
+          "ns": 60
+        },
+        "BMD_Leather_0007": {
+          "kd": [0.28, 0.13, 0.07],
+          "ks": [0.15, 0.15, 0.15],
+          "ns": 20
+        },
+        "Untitled": {
+          "kd": [0.08, 0.05, 0.04],
+          "ks": [0.1, 0.1, 0.1],
+          "ns": 12
+        },
+        "glass": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200
+        },
+        "Glass": {
+          "kd": [0.78, 0.78, 0.8],
+          "ks": [0.9, 0.9, 0.9],
+          "ns": 200
+        },
+        "BMD_AbstractGlass": {
+          "kd": [0.9, 0.55, 0.15],
+          "ks": [0.8, 0.8, 0.8],
+          "ns": 120
+        },
+        "light_lamp": {
+          "kd": [1.0, 1.0, 0.96],
+          "ke": [0.9, 0.88, 0.8],
+          "role": "headlight"
+        },
+        "stop_light": {
+          "kd": [0.55, 0.04, 0.04],
+          "ke": [0.35, 0.01, 0.01],
+          "role": "taillight"
+        },
+        "back_light": {
+          "kd": [0.55, 0.04, 0.04],
+          "ke": [0.35, 0.01, 0.01],
+          "role": "taillight"
+        },
+        "turn_light": {
+          "kd": [0.95, 0.55, 0.1],
+          "ks": [0.6, 0.6, 0.6],
+          "ns": 80
+        }
+      },
+      "tints": {
+        "BMD_CarPaint_0020": "car_paint"
+      }
+    },
+    "truck_daf": {
+      "file": "downloaded/free3d/truck_daf/truck_daf.obj",
+      "class": "truck",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "DAF truck",
+        "archive": "84-truck_daf.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "floor plane and light plane removed by 'select'; tyre textures exist but were not linked in the MTL; 'col_lamp_red' is mostly the cab's marker lights (452 of 470 triangles at the front), so it is not a tail light"
+      },
+      "select": {
+        "exclude_objects": [
+          "Plane",
+          "Plane.001"
+        ]
+      },
+      "rotate_y_deg": 180,
+      "fit": {
+        "height": 3.9
+      },
+      "recenter": true,
+      "materials": {
+        "col_body": {
+          "kd": [0.85, 0.85, 0.85],
+          "ks": [0.55, 0.55, 0.55],
+          "ns": 90
+        },
+        "col_box": {
+          "kd": [0.9, 0.9, 0.88],
+          "ks": [0.2, 0.2, 0.2],
+          "ns": 20
+        },
+        "col_besi_box": {
+          "kd": [0.35, 0.35, 0.36],
+          "ks": [0.5, 0.5, 0.5],
+          "ns": 40
+        },
+        "col_black": {
+          "kd": [0.04, 0.04, 0.04],
+          "ks": [0.2, 0.2, 0.2],
+          "ns": 20
+        },
+        "col_ban": {
+          "kd": [0.035, 0.035, 0.037],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 6
+        },
+        "col_pelek": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "col_light_ban": {
+          "kd": [0.3, 0.3, 0.3],
+          "ks": [0.3, 0.3, 0.3],
+          "ns": 30
+        },
+        "col_kaca": {
+          "role": "glass"
+        },
+        "col_lamp_red": {
+          "kd": [0.95, 0.55, 0.1],
+          "ks": [0.6, 0.6, 0.6],
+          "ns": 80
+        },
+        "light": {
+          "kd": [1.0, 1.0, 0.96],
+          "ke": [0.9, 0.88, 0.8],
+          "role": "headlight"
+        },
+        "uv_ban_depan": {
+          "kd": [1, 1, 1],
+          "map_kd": "uv_ban_depan.png",
+          "ks": [0.05, 0.05, 0.05],
+          "ns": 8
+        },
+        "uv_ban_belakang_3": {
+          "kd": [1, 1, 1],
+          "map_kd": "uv_ban_belakang_3.png",
+          "ks": [0.05, 0.05, 0.05],
+          "ns": 8
+        },
+        "uv_col_ban_belakang": {
+          "kd": [1, 1, 1],
+          "map_kd": "uv_ban_depan_belakang.png",
+          "ks": [0.05, 0.05, 0.05],
+          "ns": 8
+        }
+      },
+      "tints": {
+        "col_body": "truck_paint",
+        "col_box": "cargo"
+      }
+    },
+    "bus_midibus": {
+      "file": "downloaded/free3d/bus/bus.obj",
+      "class": "bus",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Bus (low poly)",
+        "archive": "j3golem9u29s-bus.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "single material, no UVs, MTL missing: textured with a procedural livery by model-space box projection"
+      },
+      "rotate_y_deg": 90,
+      "fit": {
+        "width": 2.55
+      },
+      "recenter": true,
+      "materials": {
+        "default": {
+          "kd": [1, 1, 1],
+          "ks": [0.35, 0.35, 0.35],
+          "ns": 50,
+          "map_kd": "bus_livery.png",
+          "uv_mode": "box"
+        }
+      },
+      "tints": {
+        "default": "bus_paint"
+      }
+    },
+    "bicycle_bmx": {
+      "file": "downloaded/free3d/bmx/BMX.obj",
+      "class": "bicycle",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "BMX bicycle",
+        "archive": "56-bmx_obj.rar",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "Maya export (59 groups, 'vt u v w'); MTL missing; parts re-materialised by object name"
+      },
+      "rotate_y_deg": 180,
+      "fit": {
+        "length": 1.62
+      },
+      "recenter": true,
+      "assign_materials": {
+        "*Front_t_Grep*": "tyre",
+        "*pCylinder33*": "tyre",
+        "*ring*": "rim",
+        "*polySurface51*": "rim",
+        "*polySurface53*": "rim",
+        "*frame*": "frame",
+        "*seat:pPipe7*": "frame",
+        "*pCylinder23*": "frame"
+      },
+      "materials": {
+        "tyre": {
+          "kd": [0.035, 0.035, 0.037],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 6
+        },
+        "rim": {
+          "kd": [0.62, 0.63, 0.65],
+          "ks": [0.85, 0.85, 0.85],
+          "ns": 140
+        },
+        "frame": {
+          "kd": [0.75, 0.1, 0.1],
+          "ks": [0.55, 0.55, 0.55],
+          "ns": 90
+        },
+        "Default_Material": {
+          "kd": [0.12, 0.12, 0.13],
+          "ks": [0.5, 0.5, 0.5],
+          "ns": 60
+        },
+        "lambert1": {
+          "kd": [0.3, 0.3, 0.31],
+          "ks": [0.6, 0.6, 0.6],
+          "ns": 60
+        },
+        "C:*": {
+          "kd": [0.05, 0.05, 0.05],
+          "ks": [0.1, 0.1, 0.1],
+          "ns": 10
+        }
+      },
+      "tints": {
+        "frame": "bike_paint"
+      },
+      "seat": [0.0, 0.668, 0.235]
+    },
+    "tree_redwood": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Bottom_T'"
+      },
+      "select": {
+        "include_objects": [
+          "Bottom_T"
+        ]
+      },
+      "fit": {
+        "height": 11.0
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_poplar": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Bark___1'"
+      },
+      "select": {
+        "include_objects": [
+          "Bark___1"
+        ]
+      },
+      "fit": {
+        "height": 9.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_umbrella": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Mossy_Tr'"
+      },
+      "select": {
+        "include_objects": [
+          "Mossy_Tr"
+        ]
+      },
+      "fit": {
+        "height": 7.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_columnar": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Bark___0'"
+      },
+      "select": {
+        "include_objects": [
+          "Bark___0"
+        ]
+      },
+      "fit": {
+        "height": 6.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_autumn": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Walnut_L'"
+      },
+      "select": {
+        "include_objects": [
+          "Walnut_L"
+        ]
+      },
+      "fit": {
+        "height": 5.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_spruce_young": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Bark___S'"
+      },
+      "select": {
+        "include_objects": [
+          "Bark___S"
+        ]
+      },
+      "fit": {
+        "height": 4.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "tree_olive_small": {
+      "file": "downloaded/free3d/trees9/trees9.obj",
+      "class": "vegetation",
+      "role": "tree",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Trees pack (9 trees)",
+        "archive": "22-trees_9_obj.zip",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "one OBJ holds several trees; this entry keeps object 'Sonnerat'"
+      },
+      "select": {
+        "include_objects": [
+          "Sonnerat"
+        ]
+      },
+      "fit": {
+        "height": 3.5
+      },
+      "recenter": true,
+      "materials": {
+        "*": {
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8
+        }
+      },
+      "flip_v": true,
+      "footprint": "auto"
+    },
+    "statue_bunny": {
+      "file": "downloaded/stanford/bunny/bun_zipper.ply",
+      "class": "static",
+      "role": "statue",
+      "source": {
+        "origin": "Stanford 3D Scanning Repository",
+        "site": "https://graphics.stanford.edu/data/3Dscanrep/",
+        "title": "Stanford Bunny (zippered reconstruction, bun_zipper.ply)",
+        "archive": "bunny.tar.gz",
+        "licence": "free for research use, credit the Stanford Computer Graphics Laboratory",
+        "downloaded": "2026-11-30",
+        "notes": "ASCII PLY with extra per-vertex properties (confidence, intensity) and no normals"
+      },
+      "fit": {
+        "height": 1.15
+      },
+      "recenter": true,
+      "materials": {
+        "bun_zipper": {
+          "kd": [0.55, 0.4, 0.22],
+          "ks": [0.45, 0.45, 0.45],
+          "ns": 45
+        }
+      },
+      "tints": {
+        "bun_zipper": "statue"
+      }
+    },
+    "building_apartment": {
+      "file": "downloaded/free3d/building_53/building_from_fbx.obj",
+      "class": "building",
+      "role": "landmark",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Building (5-storey apartment block)",
+        "archive": "53-building.rar",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "archive holds only an ASCII FBX 7.5 and 4 JPG textures; converted with tools/fbx2obj.py"
+      },
+      "converted_from": "downloaded/free3d/building_53/building.fbx",
+      "recenter": true,
+      "fit": {
+        "height": 18.0
+      }
+    },
+    "building_house": {
+      "file": "downloaded/free3d/standart_house/House.obj",
+      "class": "building",
+      "role": "landmark",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Standart House",
+        "archive": "21-standart-house.rar",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "pitched-roof apartment house, arbitrary units, long side along Z"
+      },
+      "rotate_y_deg": 90,
+      "fit": {
+        "height": 19.0
+      },
+      "recenter": true
+    },
+    "building_tower": {
+      "file": "downloaded/free3d/building_69/Building,.obj",
+      "class": "building",
+      "role": "landmark",
+      "source": {
+        "origin": "Free3D",
+        "site": "https://free3d.com",
+        "title": "Building",
+        "archive": "69-obj.rar",
+        "licence": "Free3D free model, personal / non-commercial use",
+        "downloaded": "2026-11-30",
+        "notes": "tower on a 18 x 18 ground plate with road markings (object 'Plane', removed by 'select'); no UVs, colours from the MTL"
+      },
+      "select": {
+        "exclude_objects": [
+          "Plane"
+        ]
+      },
+      "fit": {
+        "height": 32.0
+      },
+      "recenter": true
+    },
+    "person_rp_mei": {
+      "file": "downloaded/renderpeople/rp_mei_posed_001/rp_mei_posed_001_30k.obj",
+      "class": "person",
+      "role": "walking",
+      "source": {
+        "origin": "Renderpeople",
+        "site": "https://renderpeople.com/free-3d-people/",
+        "title": "Mei (posed 001)",
+        "archive": "renderpeople_free_posed_people_OBJ.zip",
+        "licence": "Renderpeople free model, Renderpeople EULA (no redistribution of the model files on their own)",
+        "downloaded": "2026-11-30",
+        "notes": "photogrammetry scan, 30k-triangle version, 2K diffuse texture; centimetres, faces +Z; no MTL"
+      },
+      "scale": 0.01,
+      "rotate_y_deg": 180,
+      "recenter": true,
+      "materials": {
+        "*": {
+          "kd": [1, 1, 1],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8,
+          "map_kd": "tex/rp_mei_posed_001_dif_2k.jpg"
+        }
+      }
+    },
+    "person_rp_dennis": {
+      "file": "downloaded/renderpeople/rp_dennis_posed_004/rp_dennis_posed_004_30k.obj",
+      "class": "person",
+      "role": "walking",
+      "source": {
+        "origin": "Renderpeople",
+        "site": "https://renderpeople.com/free-3d-people/",
+        "title": "Dennis (posed 004)",
+        "archive": "renderpeople_free_posed_people_OBJ.zip",
+        "licence": "Renderpeople free model, Renderpeople EULA (no redistribution of the model files on their own)",
+        "downloaded": "2026-11-30",
+        "notes": "photogrammetry scan, 30k-triangle version, 2K diffuse texture; centimetres, faces +Z; no MTL"
+      },
+      "scale": 0.01,
+      "rotate_y_deg": 180,
+      "recenter": true,
+      "materials": {
+        "*": {
+          "kd": [1, 1, 1],
+          "ks": [0.04, 0.04, 0.04],
+          "ns": 8,
+          "map_kd": "tex/rp_dennis_posed_004_dif_2k.jpg"
+        }
+      }
+    }
+  }
+}

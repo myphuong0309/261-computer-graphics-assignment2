@@ -1,0 +1,11 @@
+output/
+__pycache__/
+*.pyc
+.cache/
+assets/.cache/
+assets/models/.cache/
+.venv/
+*.aux
+*.log
+*.out
+*.toc

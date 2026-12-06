@@ -1,0 +1,34 @@
+{
+  "dataset_name": "urban_street_sequences",
+  "output_dir": "output/urban_street_sequences",
+  "seed": 77,
+  "mode": "sequence",
+  "sequence": {
+    "num_sequences": 4,
+    "frames_per_sequence": 40,
+    "fps": 10
+  },
+  "image": {
+    "width": 1280,
+    "height": 720,
+    "format": "png",
+    "msaa": 4,
+    "shadow_map_size": 4096
+  },
+  "split": {
+    "train": 0.75,
+    "val": 0.25
+  },
+  "camera": {
+    "modes": {
+      "dashcam": 0.5,
+      "cctv": 0.5
+    }
+  },
+  "lighting": {
+    "heavy_fog_prob": 0.0
+  },
+  "export": {
+    "depth_npy": false
+  }
+}

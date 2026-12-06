@@ -1,0 +1,9 @@
+# materials for crosswalk.obj
+
+newmtl road_paint
+Ka 0.1840 0.1840 0.1800
+Kd 0.9200 0.9200 0.9000
+Ks 0.1000 0.1000 0.1000
+Ns 8.0
+d 1.0
+illum 2

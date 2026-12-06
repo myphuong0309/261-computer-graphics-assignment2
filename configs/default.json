@@ -1,0 +1,13 @@
+{
+  "dataset_name": "urban_street_static",
+  "output_dir": "output/urban_street_static",
+  "seed": 2026,
+  "mode": "static",
+  "num_images": 100,
+  "image": {"width": 1280, "height": 720, "format": "png", "msaa": 4, "shadow_map_size": 4096},
+  "split": {"train": 0.8, "val": 0.2},
+  "camera": {"modes": {"dashcam": 0.6, "cctv": 0.25, "drone": 0.15}},
+  "lighting": {"time_of_day": {"morning": 1.0, "noon": 1.0, "afternoon": 1.0, "sunset": 0.6, "overcast": 0.7, "night": 0.5}},
+  "traffic": {"class_weights": {"car": 0.36, "motorcycle": 0.42, "bus": 0.06, "truck": 0.08, "bicycle": 0.08}},
+  "export": {"pointcloud_every": 25}
+}

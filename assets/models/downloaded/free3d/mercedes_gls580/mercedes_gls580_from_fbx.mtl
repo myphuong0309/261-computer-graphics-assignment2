@@ -1,0 +1,140 @@
+# converted from uploads_files_2787791_Mercedes+Benz+GLS+580.fbx by tools/fbx2obj.py
+
+newmtl Polar_White
+Kd 0.5819 0.5792 0.5627
+Ks 0.1455 0.1448 0.1407
+Ns 25.0
+d 1.000
+
+newmtl edge_color000255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Interior
+Kd 0.0509 0.0509 0.0509
+Ks 0.0127 0.0127 0.0127
+Ns 25.0
+d 1.000
+
+newmtl Color_M02
+Kd 0.7765 0.7765 0.7765
+Ks 0.1941 0.1941 0.1941
+Ns 25.0
+d 1.000
+
+newmtl UnderCarriage
+Kd 0.0509 0.0509 0.0509
+Ks 0.0127 0.0127 0.0127
+Ns 25.0
+d 1.000
+
+newmtl edge_color151515255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Grille
+Kd 0.0198 0.0198 0.0198
+Ks 0.0050 0.0050 0.0050
+Ns 25.0
+d 1.000
+
+newmtl Color_M08
+Kd 0.1193 0.1193 0.1193
+Ks 0.0298 0.0298 0.0298
+Ns 25.0
+d 1.000
+
+newmtl ChromeBlack_Windows
+Kd 0.0198 0.0198 0.0198
+Ks 0.0050 0.0050 0.0050
+Ns 25.0
+d 1.000
+
+newmtl edge_color555255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Color_A07
+Kd 0.5870 0.0000 0.0000
+Ks 0.1468 0.0000 0.0000
+Ns 25.0
+d 1.000
+
+newmtl edge_color198198198255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Lights_Glass
+Kd 0.2196 0.2196 0.2196
+Ks 0.0549 0.0549 0.0549
+Ns 25.0
+d 0.251
+
+newmtl Color_A08
+Kd 0.3931 0.0000 0.0000
+Ks 0.0983 0.0000 0.0000
+Ns 25.0
+d 1.000
+
+newmtl _2020_Mercedes_Benz_GLS450_wire_088144225
+Kd 0.2140 0.2140 0.2140
+Ks 0.0535 0.0535 0.0535
+Ns 25.0
+d 1.000
+
+newmtl edge_color10200255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Color_M03
+Kd 0.6649 0.6649 0.6649
+Ks 0.1662 0.1662 0.1662
+Ns 25.0
+d 1.000
+
+newmtl Color_M04
+Kd 0.5225 0.5225 0.5225
+Ks 0.1306 0.1306 0.1306
+Ns 25.0
+d 1.000
+
+newmtl Color_M01
+Kd 0.8900 0.8900 0.8900
+Ks 0.2225 0.2225 0.2225
+Ns 25.0
+d 1.000
+
+newmtl WindowsTint
+Kd 0.0784 0.0784 0.0784
+Ks 0.0196 0.0196 0.0196
+Ns 25.0
+d 0.502
+
+newmtl edge_color303030255
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+
+newmtl Tyres
+Kd 0.0470 0.0470 0.0470
+Ks 0.0117 0.0117 0.0117
+Ns 25.0
+d 1.000
+
+newmtl material
+Kd 0.8000 0.8000 0.8000
+Ks 0.2000 0.2000 0.2000
+Ns 25.0
+d 1.000
+map_Kd texture.png

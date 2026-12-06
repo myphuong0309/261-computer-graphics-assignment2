@@ -1,0 +1,14 @@
+Textures in this folder are derived from ambientCG assets (https://ambientcg.com):
+  Facade018A (facade)  https://ambientcg.com/view?id=Facade018A
+  Facade019A (facade)  https://ambientcg.com/view?id=Facade019A
+  Facade020A (facade)  https://ambientcg.com/view?id=Facade020A
+  Facade006 (facade)  https://ambientcg.com/view?id=Facade006
+  Facade001 (facade)  https://ambientcg.com/view?id=Facade001
+  Asphalt010 (asphalt)  https://ambientcg.com/view?id=Asphalt010
+  PavingStones092 (paving)  https://ambientcg.com/view?id=PavingStones092
+  PavingStones128 (paving)  https://ambientcg.com/view?id=PavingStones128
+  Grass004 (grass)  https://ambientcg.com/view?id=Grass004
+  Concrete034 (concrete)  https://ambientcg.com/view?id=Concrete034
+
+ambientCG assets are released under the Creative Commons CC0 1.0 Universal licence
+(public domain dedication): free to use, modify and redistribute, attribution not required.

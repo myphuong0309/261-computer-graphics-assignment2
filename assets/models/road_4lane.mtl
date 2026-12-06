@@ -1,0 +1,10 @@
+# materials for road_4lane.obj
+
+newmtl asphalt
+Ka 0.2000 0.2000 0.2000
+Kd 1.0000 1.0000 1.0000
+Ks 0.0800 0.0800 0.0800
+Ns 12.0
+d 1.0
+illum 2
+map_Kd ../textures/road_4lane.png
