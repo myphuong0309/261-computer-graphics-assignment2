@@ -1,7 +1,7 @@
 % =====================================================================================
 %  CO3059 Computer Graphics - Assignment 2 report
 %  UrbanSynth: a synthetic urban street-view image generator (OpenGL 3.3 / GLSL 330)
-%  Compile:  tectonic report.tex      (or: pdflatex report.tex, run twice)
+%  Compile:  tectonic report.tex   (or: lualatex report.tex, run twice)
 %  Numbers marked \Stat... / \Val... / \Cls... are generated from the real datasets by
 %  tools/make_report_figures.py into figures/data/numbers.tex.
 % =====================================================================================
@@ -12,16 +12,18 @@
 % \newcommand{\studentid}{Student ID}
 % \newcommand{\repourl}{https://github.com/your-username/urbansynth}
 % ---------------------------------------------------------
-\providecommand{\repourl}{}   % leave empty until the repository is public; the link then appears on the title page and in the appendix
+\providecommand{\repourl}{https://github.com/myphuong0309/261-computer-graphics-assignment2}   % shown on the title page and in the appendix
 
 \usepackage{iftex}
-\ifXeTeX
-  \usepackage{fontspec}            % Latin Modern OpenType: has the Vietnamese glyphs
-\else
+\ifPDFTeX
   \usepackage[T5,T1]{fontenc}      % T5 = Vietnamese (vntex) for \foreignlanguage{vietnamese}
   \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese,english]{babel}
+\else
+  \usepackage{fontspec}            % XeLaTeX/LuaLaTeX/Tectonic: Latin Modern OpenType has the Vietnamese glyphs
+  \usepackage[english]{babel}
+  \babelprovide{vietnamese}
 \fi
-\usepackage[vietnamese,english]{babel}
 \usepackage{microtype}
 \usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
@@ -1554,7 +1556,8 @@ traffic density, facades and weather.}
 \subsection{Installation}
 Requirements: Python $\ge$3.10 and a GPU/driver with OpenGL~3.3.
 \begin{lstlisting}
-git clone <repository-url> urbansynth  &&  cd urbansynth    # or unpack the submitted archive
+git clone https://github.com/myphuong0309/261-computer-graphics-assignment2.git urbansynth
+cd urbansynth                                                 # or unpack the submitted archive
 conda create -n cg python=3.12 -y && conda activate cg       # or python -m venv .venv
 pip install -r requirements.txt                               # glfw PyOpenGL numpy opencv-python Pillow
 \end{lstlisting}
